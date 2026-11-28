@@ -20,6 +20,20 @@ public class Room
         .FirstOrDefault()?
         .Player;
 
+    /// <summary>
+    /// Passes administration to the next active player when the administrator isn't active: they left, or they're away.
+    /// If nobody else is active, it stays put, and whoever joins next takes it.
+    /// </summary>
+    /// <returns>Whether the administrator changed.</returns>
+    public bool EnsurePresentAdministrator()
+    {
+        if (Game.Hands.Any(hand => hand.Player.Id == Administrator.Id && hand.Status is Active)) return false;
+        if (NextEligibleAdministrator is not { } next) return false;
+
+        Administrator = next;
+        return true;
+    }
+
     public RoomData ToData() => new()
     {
         Id = Id,

@@ -28,7 +28,7 @@ public class SetAwayService(
 
         hand.Status = Inactive;
         RecomputeTurn(room, hand);
-        RedelegateAdministration(room, hand.Player);
+        room.EnsurePresentAdministrator();
         
         await context.SaveChangesAsync();
         
@@ -55,13 +55,5 @@ public class SetAwayService(
         });
         
         GameTurns.Advance(room.Game);
-    }
-
-    private void RedelegateAdministration(Room room, User user)
-    {
-        if (room.Administrator.Id != user.Id) return;
-        if (room.NextEligibleAdministrator is not {} administrator) return;
-        
-        room.Administrator = administrator;
     }
 }

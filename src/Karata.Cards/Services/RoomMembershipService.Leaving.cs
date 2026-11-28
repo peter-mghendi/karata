@@ -13,6 +13,9 @@ public partial class RoomMembershipService
         if (removed) room.Game.Hands.Remove(hand);
         else hand.Status = HandStatus.Inactive;
 
+        // Someone present always holds administration.
+        var handedOver = room.EnsurePresentAdministrator();
+
         await context.SaveChangesAsync();
 
         presence.RemovePresence(CallerPlayerId, room.Id.ToString());
@@ -29,6 +32,12 @@ public partial class RoomMembershipService
         {
             await others.UpdateHandStatus(RoomId, hand.Id, hand.Status);
             await RoomSpectators.UpdateHandStatus(RoomId, hand.Id, hand.Status);
+        }
+
+        if (handedOver)
+        {
+            await others.UpdateAdministrator(RoomId, room.Administrator);
+            await RoomSpectators.UpdateAdministrator(RoomId, room.Administrator);
         }
     }
 }

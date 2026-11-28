@@ -19,6 +19,9 @@ public partial class RoomMembershipService
         if (existing is null) room.Game.Hands.Add(hand);
         hand.Status = HandStatus.Active;
 
+        // If nobody present holds administration, whoever joins takes it.
+        var handedOver = room.EnsurePresentAdministrator();
+
         // Save before telling anyone. A new hand only gets its ID here.
         await context.SaveChangesAsync();
 
@@ -36,6 +39,12 @@ public partial class RoomMembershipService
         {
             await others.UpdateHandStatus(RoomId, hand.Id, hand.Status);
             await RoomSpectators.UpdateHandStatus(RoomId, hand.Id, hand.Status);
+        }
+
+        if (handedOver)
+        {
+            await others.UpdateAdministrator(RoomId, room.Administrator);
+            await RoomSpectators.UpdateAdministrator(RoomId, room.Administrator);
         }
     }
 
