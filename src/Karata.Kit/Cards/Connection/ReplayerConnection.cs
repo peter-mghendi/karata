@@ -106,8 +106,8 @@ public sealed partial class ReplayerConnection(Uri host)
     public Session Spawn(Guid roomId, SessionParameters _)
     {
         if (Hub is null) throw new InvalidOperationException("Hub not initialized");
-        
-        var session = new Session(roomId, Hub);
+
+        var session = new Session(roomId, Hub, spawned => Sessions.TryRemove(new(roomId, spawned)));
         if (!Sessions.TryAdd(roomId, session)) throw new InvalidOperationException("Already joined");
 
         return session;

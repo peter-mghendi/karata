@@ -10,7 +10,7 @@ public sealed partial class PlayerConnection
         Func<Task<bool>> OnRequestLastCard
     ) : IUserConnection.ISessionParameters;
     
-    public sealed class Session(Guid roomId, HubConnection hub, SessionParameters parameters) : IUserConnection.ISession
+    public sealed class Session(Guid roomId, HubConnection hub, SessionParameters parameters, Action<Session> release) : IUserConnection.ISession
     {
         public HubConnection Hub { get; } = hub;
         public RoomEvents Events { get; init; } = new();
@@ -36,6 +36,10 @@ public sealed partial class PlayerConnection
         public async Task VoidTurn(long handId, CancellationToken ct = default) =>
             await Hub.SendAsync(nameof(VoidTurn), roomId, handId, cancellationToken: ct);
 
-        public void Dispose() => Events.Dispose();
+        public void Dispose()
+        {
+            release(this);
+            Events.Dispose();
+        }
     }
 }

@@ -6,7 +6,7 @@ public sealed partial class ReplayerConnection
 {
     public sealed record SessionParameters : IUserConnection.ISessionParameters;
 
-    public sealed class Session(Guid roomId, HubConnection hub) : IUserConnection.ISession
+    public sealed class Session(Guid roomId, HubConnection hub, Action<Session> release) : IUserConnection.ISession
     {
         public HubConnection Hub { get; } = hub;
         public RoomEvents Events { get; } = new();
@@ -17,6 +17,10 @@ public sealed partial class ReplayerConnection
         public async Task Start(TimeSpan interval, CancellationToken ct = default) =>
             await Hub.SendAsync(nameof(Start), roomId, interval, cancellationToken: ct);
 
-        public void Dispose() => Events.Dispose();
+        public void Dispose()
+        {
+            release(this);
+            Events.Dispose();
+        }
     }
 }
