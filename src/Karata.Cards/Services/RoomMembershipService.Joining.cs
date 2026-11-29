@@ -5,7 +5,7 @@ namespace Karata.Cards.Services;
 
 public partial class RoomMembershipService
 {
-    public async Task JoinAsync(string connection)
+    public async Task JoinAsync()
     {
         var player = (await context.Users.FindAsync(CallerPlayerId))!;
         var room = (await context.Rooms.FindAsync(RoomId))!;
@@ -25,8 +25,6 @@ public partial class RoomMembershipService
         // Save before telling anyone. A new hand only gets its ID here.
         await context.SaveChangesAsync();
 
-        presence.AddPresence(player.Id, room.Id.ToString());
-        await AddToRoom(connection);
         await Caller.AddToRoom(RoomId, Enrich.ForHand(room, hand));
 
         var others = Hands(room.Game.HandsExceptPlayerId(CallerPlayerId));

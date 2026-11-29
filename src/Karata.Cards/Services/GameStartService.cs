@@ -90,11 +90,11 @@ public class GameStartService(
 
         foreach (var hand in lapsed)
         {
-            await RoomPlayers.RemoveHandFromRoom(RoomId, hand.Id);
+            await Players(game).RemoveHandFromRoom(RoomId, hand.Id);
             await RoomSpectators.RemoveHandFromRoom(RoomId, hand.Id);
         }
 
-        await RoomPlayers.MoveCardsFromDeckToPile(RoomId, [top]);
+        await Players(game).MoveCardsFromDeckToPile(RoomId, [top]);
         await RoomSpectators.MoveCardsFromDeckToPile(RoomId, [top]);
 
         foreach (var hand in game.Hands)

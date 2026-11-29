@@ -193,7 +193,7 @@ public sealed class LiveTurnProcessingService(
 
         if (turn.ReclaimedPile)
         {
-            await RoomPlayers.ReclaimPile(RoomId);
+            await Players(game).ReclaimPile(RoomId);
             await RoomSpectators.ReclaimPile(RoomId);
         }
 
@@ -258,9 +258,9 @@ public sealed class LiveTurnProcessingService(
 
         await context.SaveChangesAsync();
 
-        await RoomPlayers.UpdateGameStatus(RoomId, room.Game);
+        await Players(room.Game).UpdateGameStatus(RoomId, room.Game);
         await RoomSpectators.UpdateGameStatus(RoomId, room.Game);
-        await RoomPlayers.EndGame(RoomId, data);
+        await Players(room.Game).EndGame(RoomId, data);
         await RoomSpectators.EndGame(RoomId, data);
     }
 

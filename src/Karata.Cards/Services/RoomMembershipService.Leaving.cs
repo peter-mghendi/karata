@@ -4,7 +4,7 @@ namespace Karata.Cards.Services;
 
 public partial class RoomMembershipService
 {
-    public async Task LeaveAsync(string connection)
+    public async Task LeaveAsync()
     {
         var room = (await context.Rooms.FindAsync(RoomId))!;
         var hand = room.Game.Hands.Single(h => h.Player.Id == CallerPlayerId);
@@ -18,8 +18,6 @@ public partial class RoomMembershipService
 
         await context.SaveChangesAsync();
 
-        presence.RemovePresence(CallerPlayerId, room.Id.ToString());
-        await RemoveFromRoom(connection);
         await Caller.RemoveFromRoom(RoomId);
 
         var others = Hands(room.Game.HandsExceptPlayerId(CallerPlayerId));

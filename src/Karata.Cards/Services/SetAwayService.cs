@@ -15,6 +15,7 @@ public class SetAwayService(
     IHubContext<PlayerHub, IPlayerClient> players,
     IHubContext<SpectatorHub, ISpectatorClient> spectators,
     CardsContext context,
+    RoomMembershipServiceFactory membership,
     Guid roomId,
     string player
 ) : LiveRoomAwareService(players, spectators, roomId, player)
@@ -26,6 +27,13 @@ public class SetAwayService(
         
         if (CallerPlayerId != room.Administrator.Id) throw new UnauthorizedActionException();
 
+        // A lobby has no game to sit out: being marked away there gives up the seat, as if the player had left.
+        if (room.Game.Status is GameStatus.Lobby)
+        {
+            await membership.Create(RoomId, hand.Player.Id).LeaveAsync();
+            return;
+        }
+
         hand.Status = Inactive;
         RecomputeTurn(room, hand);
         room.EnsurePresentAdministrator();
@@ -36,9 +44,9 @@ public class SetAwayService(
             await Hand(data.Hand).TurnCommitted(RoomId, data.Game);
 
         await RoomSpectators.TurnCommitted(RoomId, room.Game);
-        await RoomPlayers.UpdateAdministrator(RoomId, room.Administrator);
+        await Players(room.Game).UpdateAdministrator(RoomId, room.Administrator);
         await RoomSpectators.UpdateAdministrator(RoomId, room.Administrator);
-        await RoomPlayers.UpdateHandStatus(RoomId, hand.Id, hand.Status);
+        await Players(room.Game).UpdateHandStatus(RoomId, hand.Id, hand.Status);
         await RoomSpectators.UpdateHandStatus(RoomId, hand.Id, hand.Status);
     }
 
