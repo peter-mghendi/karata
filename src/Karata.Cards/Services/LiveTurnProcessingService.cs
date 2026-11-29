@@ -93,29 +93,30 @@ public sealed class LiveTurnProcessingService(
             CreatedAt = DateTimeOffset.UtcNow
         };
 
+        // The player answers both prompts before anything is saved or sent, so nobody hears about a turn that isn't stored.
         turn.Request = game.Request = await DetermineCardRequest(game, delta);
         game.CurrentHand.Turns.Add(turn);
-        await Caller.TurnAcknowledged(RoomId);
 
-        if (!TryApply(game, turn, out var dealt))
+        GameResultData? result = null;
+        var applied = TryApply(game, turn, out var dealt);
+        if (!applied) result = GameResultData.DeckExhaustion();
+        else if (await CheckWinAsync(game, player, turn)) result = GameResultData.Win(player);
+
+        if (result is null)
         {
-            await EndAsync(room, turn, GameResultData.DeckExhaustion());
-            return;
+            game.Pick = delta.Give;
+            game.AdvanceTurn();
+            turn.GameSnapshot = game;
         }
-
-        await UpdateTableState(game, turn, dealt);
-        if (await CheckWinAsync(game, player, turn))
-        {
-            await EndAsync(room, turn, GameResultData.Win(player));
-            return;
-        }
-
-        game.Pick = delta.Give;
-        game.AdvanceTurn();
-        turn.GameSnapshot = game;
+        else await EndAsync(room, turn, result);
 
         await context.SaveChangesAsync();
-        await BroadcastTurnCommitted(game);
+
+        await Caller.TurnAcknowledged(RoomId);
+        if (applied) await UpdateTableState(game, turn, dealt);
+
+        if (result is null) await BroadcastTurnCommitted(game);
+        else await BroadcastGameOver(game, result);
     }
 
     private async Task<Card?> DetermineCardRequest(Game game, TurnDelta delta)
@@ -185,7 +186,7 @@ public sealed class LiveTurnProcessingService(
     private async Task UpdateTableState(Game game, Turn turn, List<Card> dealt)
     {
         var others = game.HandsExceptPlayerId(CallerPlayerId);
-        var handId = game.CurrentHand.Id;
+        var handId = turn.Hand.Id;
 
         await Caller.MoveCardsFromHandToPile(RoomId, handId, turn.Delta!.Cards, true);
         await Hands(others).MoveCardsFromHandToPile(RoomId, handId, turn.Delta!.Cards, false);
@@ -255,8 +256,5 @@ public sealed class LiveTurnProcessingService(
         (room.Game.Status, room.Game.Result) = (Over, result);
         turn.GameResult = result;
         turn.GameSnapshot = room.Game;
-
-        await context.SaveChangesAsync();
-        await BroadcastGameOver(room.Game, data);
     }
 }
