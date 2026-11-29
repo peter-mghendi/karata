@@ -26,7 +26,7 @@ public abstract class LiveRoomAwareService(
     protected IPlayerClient Hands(HashSet<Hand> hands) => players.Clients.Users([..hands.Select(h => h.Player.Id)]);
     protected IPlayerClient PlayerConnection(string connection) => players.Clients.Client(connection);
 
-    protected IPlayerClient Players(Game game) => Hands([..game.Hands.Where(hand => hand.Status is not HandStatus.Invited)]);
+    protected IPlayerClient Players(Game game) => Hands([..game.Hands.Where(hand => hand.Status is HandStatus.Active or HandStatus.Inactive)]);
 
     protected async Task BroadcastTurnCommitted(Game game)
     {
