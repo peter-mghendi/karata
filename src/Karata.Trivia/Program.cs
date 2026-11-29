@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Karata.Kit;
 using Karata.Runtime;
 using Karata.Runtime.Security;
+using Karata.Trivia;
 using Karata.Trivia.Data;
 using Karata.Trivia.Models;
 using Karata.Trivia.Security;
@@ -50,11 +51,10 @@ builder.Services.AddKarataPlatform((options, services) =>
     };
 });
 
-builder.Services.AddControllers();
 builder.Services.AddScoped<GameService>();
 
 var app = builder.ConfigureRuntimeHost().Build();
 await app.InitializeKarataRuntimeAsync<TriviaContext, User>();
 
-app.MapControllers();
+app.MapEndpoints();
 app.Run();

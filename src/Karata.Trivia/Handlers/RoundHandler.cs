@@ -3,46 +3,50 @@ using Karata.Runtime.Infrastructure;
 using Karata.Trivia.Data;
 using Karata.Trivia.Extensions;
 using Karata.Trivia.Models;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace Karata.Trivia.Controllers;
+namespace Karata.Trivia.Handlers;
 
-[Authorize]
-[ApiController]
-[Route("api/games/{identifier:guid}/rounds")]
-public class RoundController(CurrentUserService<TriviaContext, User> current, TriviaContext context) : ControllerBase
+public static class RoundHandler
 {
     // GET: api/games/0085f04e-8a30-449e-91e1-38899b4d3ed5/rounds
-    [HttpGet]
-    public async Task<ActionResult<IEnumerable<RoundData>>> GetRounds(Guid identifier)
+    public static async Task<Results<Ok<List<RoundData>>, BadRequest>> GetRounds(
+        [FromServices] CurrentUserService<TriviaContext, User> current,
+        [FromServices] TriviaContext context,
+        [FromRoute] Guid identifier
+    )
     {
         var user = await current.RequireAsync();
-        var game = await GetGameAsync(identifier);
-        if (game is null) return BadRequest();
+        var game = await GetGameAsync(context, identifier);
+        if (game is null) return TypedResults.BadRequest();
 
-        return game.Rounds
+        return TypedResults.Ok(game.Rounds
             .Select(round => CreateRedactedResponse(round, user))
             .OrderBy(r => r.Index)
-            .ToList();
+            .ToList());
     }
 
     // GET: api/games/0085f04e-8a30-449e-91e1-38899b4d3ed5/rounds/3
-    [HttpGet("{index:int}")]
-    public async Task<ActionResult<RoundData>> GetRound(Guid identifier, int index)
+    public static async Task<Results<Ok<RoundData>, NotFound, BadRequest>> GetRound(
+        [FromServices] CurrentUserService<TriviaContext, User> current,
+        [FromServices] TriviaContext context,
+        [FromRoute] Guid identifier,
+        [FromRoute] int index
+    )
     {
         var user = await current.RequireAsync();
-        var game = await GetGameAsync(identifier);
-        if (game is null) return NotFound();
+        var game = await GetGameAsync(context, identifier);
+        if (game is null) return TypedResults.NotFound();
 
         var round = game.Rounds.SingleOrDefault(r => r.Index == index);
-        if (round is null) return BadRequest();
+        if (round is null) return TypedResults.BadRequest();
 
-        return CreateRedactedResponse(round, user);
+        return TypedResults.Ok(CreateRedactedResponse(round, user));
     }
 
-    private async Task<Game?> GetGameAsync(Guid id) => await context.Games
+    private static async Task<Game?> GetGameAsync(TriviaContext context, Guid id) => await context.Games
         .Include(g => g.Topic)
         .Include(g => g.Players)
         .Include(g => g.Rounds)
