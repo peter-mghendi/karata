@@ -26,6 +26,7 @@ public class SetAwayService(
         var hand = room.Game.Hands.Single(h => h.Id == voideeId);
         
         if (CallerPlayerId != room.Administrator.Id) throw new UnauthorizedActionException();
+        if (room.Game.Status is GameStatus.Over) throw new GameOverException();
 
         // A lobby has no game to sit out: being marked away there gives up the seat, as if the player had left.
         if (room.Game.Status is GameStatus.Lobby)
