@@ -34,7 +34,8 @@ public sealed class LiveTurnProcessingService(
 
         EnsureCanPlay(room.Game, cards);
 
-        await (engine.EvaluateTurn(game: room.Game, cards: [..cards]) switch
+        // The engine sees what the player sees, as it does in their client.
+        await (engine.EvaluateTurn(game: GameViews.ForPlayer(room.Game, room.Game.CurrentHand), cards: [..cards]) switch
         {
             TurnDelta delta => AcceptAsync(room, player, cards, delta),
             TurnProblem problem => RejectAsync(room, cards, problem)
@@ -106,7 +107,7 @@ public sealed class LiveTurnProcessingService(
         {
             game.Pick = delta.Give;
             game.AdvanceTurn();
-            turn.GameSnapshot = game;
+            turn.GameSnapshot = game.ToData();
         }
         else await EndAsync(room, turn, result);
 
@@ -255,6 +256,6 @@ public sealed class LiveTurnProcessingService(
 
         (room.Game.Status, room.Game.Result) = (Over, result);
         turn.GameResult = result;
-        turn.GameSnapshot = room.Game;
+        turn.GameSnapshot = room.Game.ToData();
     }
 }

@@ -28,7 +28,7 @@ public partial class ReplayerHub(
             if (room.Game.Status is Lobby or Ongoing) throw new GameOngoingException();
 
             await Groups.AddToGroupAsync(Context.ConnectionId, roomId.ToString());
-            await Clients.Client(Context.ConnectionId).AddToRoom(roomId, room.ToData());
+            await Clients.Client(Context.ConnectionId).AddToRoom(roomId, GameViews.Public(room));
         }
         catch (KarataException exception)
         {

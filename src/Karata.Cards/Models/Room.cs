@@ -20,13 +20,13 @@ public class Room
         .FirstOrDefault()?
         .Player;
 
-    public RoomData ToData() => new()
+    public RoomData ToData(GameData game) => new()
     {
         Id = Id,
         Visibility = Visibility,
         CreatedAt = CreatedAt,
         Administrator = Administrator,
         Creator = Creator,
-        Game = Game
+        Game = game
     };
 }

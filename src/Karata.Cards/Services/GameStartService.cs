@@ -108,7 +108,7 @@ public class GameStartService(
             await RoomSpectators.MoveCardsFromDeckToHand(RoomId, hand.Id, dummies);
         }
 
-        foreach (var hand in game.Hands) await Hand(hand).UpdateGameStatus(RoomId, Enrich.ForHand(game, hand));
-        await RoomSpectators.UpdateGameStatus(RoomId, game);
+        foreach (var hand in game.Hands) await Hand(hand).UpdateGameStatus(RoomId, GameViews.ForPlayer(game, hand));
+        await RoomSpectators.UpdateGameStatus(RoomId, GameViews.Public(game));
     }
 }

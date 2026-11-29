@@ -1,5 +1,6 @@
 using Karata.Cards.Data;
 using Karata.Cards.Hubs.Clients;
+using Karata.Cards.Services;
 using Karata.Kit.Support.Exceptions;
 using Microsoft.AspNetCore.SignalR;
 
@@ -17,7 +18,7 @@ public class SpectatorHub(ILogger<SpectatorHub> logger, CardsContext context) : 
             if (await context.Rooms.FindAsync(roomId) is not { } room) return;
 
             await Groups.AddToGroupAsync(Context.ConnectionId, roomId.ToString());
-            await Clients.Client(Context.ConnectionId).AddToRoom(roomId, room.ToData());
+            await Clients.Client(Context.ConnectionId).AddToRoom(roomId, GameViews.Public(room));
         }
         catch (KarataException exception)
         {

@@ -1,4 +1,5 @@
 using Karata.Cards.Data;
+using Karata.Cards.Services;
 using Karata.Kit.Cards.Models;
 using Karata.Kit.Common.Models;
 using Karata.Kit.Configuration;
@@ -52,7 +53,7 @@ public static class RoomHandler
             .ThenBy(r => r.Id)
             .Skip((page - 1) * limit)
             .Take(limit)
-            .Select(r => r.ToData())
+            .Select(r => GameViews.Public(r))
             .ToListAsync();
 
         return TypedResults.Ok(new Page<RoomData>(page, items.Count, total, items));
@@ -67,7 +68,7 @@ public static class RoomHandler
         var room = await context.Rooms.FindAsync(guid);
 
         if (room == null) return TypedResults.NotFound();
-        return TypedResults.Ok(room.ToData());
+        return TypedResults.Ok(GameViews.Public(room));
     }
 
     public static async Task<Results<CreatedAtRoute<RoomData>, UnauthorizedHttpResult>> CreateRoom(
@@ -102,7 +103,7 @@ public static class RoomHandler
                     }
                 );
 
-            return TypedResults.CreatedAtRoute(room.ToData(), nameof(GetRoom), new { id = room.Id });
+            return TypedResults.CreatedAtRoute(GameViews.Public(room), nameof(GetRoom), new { id = room.Id });
         }
         catch (UnauthorizedAccessException)
         {

@@ -32,7 +32,7 @@ public static class GameEndings
             Hand = departed,
             CreatedAt = data.CompletedAt,
             GameResult = game.Result,
-            GameSnapshot = game
+            GameSnapshot = game.ToData()
         });
 
         return data;

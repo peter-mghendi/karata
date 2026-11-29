@@ -25,7 +25,7 @@ public partial class RoomMembershipService
         // Save before telling anyone. A new hand only gets its ID here.
         await context.SaveChangesAsync();
 
-        await Caller.AddToRoom(RoomId, Enrich.ForHand(room, hand));
+        await Caller.AddToRoom(RoomId, GameViews.ForPlayer(room, hand));
 
         var others = Hands(room.Game.HandsExceptPlayerId(CallerPlayerId));
         if (existing is null)

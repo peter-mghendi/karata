@@ -30,15 +30,15 @@ public abstract class LiveRoomAwareService(
 
     protected async Task BroadcastTurnCommitted(Game game)
     {
-        foreach (var data in from hand in game.Hands select (Hand: hand, Game: Enrich.ForHand(game, hand)))
-            await Hand(data.Hand).TurnCommitted(RoomId, data.Game);
-        await RoomSpectators.TurnCommitted(RoomId, game);
+        foreach (var hand in game.Hands) await Hand(hand).TurnCommitted(RoomId, GameViews.ForPlayer(game, hand));
+        await RoomSpectators.TurnCommitted(RoomId, GameViews.Public(game));
     }
 
     protected async Task BroadcastGameOver(Game game, GameResultData result)
     {
-        await Players(game).UpdateGameStatus(RoomId, game);
-        await RoomSpectators.UpdateGameStatus(RoomId, game);
+        // The game is over, so the public view is the whole game.
+        await Players(game).UpdateGameStatus(RoomId, GameViews.Public(game));
+        await RoomSpectators.UpdateGameStatus(RoomId, GameViews.Public(game));
         await Players(game).EndGame(RoomId, result);
         await RoomSpectators.EndGame(RoomId, result);
     }
