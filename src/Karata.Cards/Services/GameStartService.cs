@@ -24,7 +24,7 @@ public class GameStartService(
         var room = (await context.Rooms.FindAsync(RoomId))!;
 
         ValidateGameState(room);
-        var lapsed = RemoveInvitations(room);
+        var lapsed = RemoveAbsentHands(room);
         DealCards(room);
         room.Game.Status = Ongoing;
 
@@ -53,12 +53,13 @@ public class GameStartService(
         }
     }
 
-    // Invitations that haven't been accepted lapse when the game starts: those players aren't in it.
-    private static List<Hand> RemoveInvitations(Room room)
+    // Only active players are in the game: unaccepted invitations lapse, and players who left the lobby lose their seat.
+    private static List<Hand> RemoveAbsentHands(Room room)
     {
-        var lapsed = room.Game.Hands.Where(hand => hand.Status is HandStatus.Invited).ToList();
+        var lapsed = room.Game.Hands.Where(hand => hand.Status is not HandStatus.Active).ToList();
         foreach (var hand in lapsed) room.Game.Hands.Remove(hand);
 
+        room.Game.CurrentTurn = 0;
         return lapsed;
     }
 
