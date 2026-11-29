@@ -259,11 +259,4 @@ public sealed class LiveTurnProcessingService(
         await context.SaveChangesAsync();
         await BroadcastGameOver(room.Game, data);
     }
-
-    private async Task BroadcastTurnCommitted(Game game)
-    {
-        foreach (var data in from hand in game.Hands select (Hand: hand, Game: Enrich.ForHand(game, hand)))
-            await Hand(data.Hand).TurnCommitted(RoomId, data.Game);
-        await RoomSpectators.TurnCommitted(RoomId, game);
-    }
 }

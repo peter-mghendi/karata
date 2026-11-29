@@ -13,6 +13,9 @@ public partial class RoomMembershipService
         if (removed) room.Game.Hands.Remove(hand);
         else hand.Status = HandStatus.Inactive;
 
+        // Leaving on your turn moves it on, so the game isn't held up.
+        var passed = GameTurns.PassOver(room.Game, hand);
+
         // Someone present always holds administration.
         var handedOver = RoomAdministration.EnsurePresent(room);
 
@@ -34,6 +37,8 @@ public partial class RoomMembershipService
             await others.UpdateHandStatus(RoomId, hand.Id, hand.Status);
             await RoomSpectators.UpdateHandStatus(RoomId, hand.Id, hand.Status);
         }
+
+        if (passed) await BroadcastTurnCommitted(room.Game);
 
         if (handedOver)
         {

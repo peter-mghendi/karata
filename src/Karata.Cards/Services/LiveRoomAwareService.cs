@@ -28,6 +28,13 @@ public abstract class LiveRoomAwareService(
 
     protected IPlayerClient Players(Game game) => Hands([..game.Hands.Where(hand => hand.Status is not HandStatus.Invited)]);
 
+    protected async Task BroadcastTurnCommitted(Game game)
+    {
+        foreach (var data in from hand in game.Hands select (Hand: hand, Game: Enrich.ForHand(game, hand)))
+            await Hand(data.Hand).TurnCommitted(RoomId, data.Game);
+        await RoomSpectators.TurnCommitted(RoomId, game);
+    }
+
     protected async Task BroadcastGameOver(Game game, GameResultData result)
     {
         await Players(game).UpdateGameStatus(RoomId, game);

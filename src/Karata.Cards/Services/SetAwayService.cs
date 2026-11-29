@@ -36,36 +36,18 @@ public class SetAwayService(
         }
 
         hand.Status = Inactive;
-        RecomputeTurn(room, hand);
+        GameTurns.PassOver(room.Game, hand);
         RoomAdministration.EnsurePresent(room);
         var result = GameEndings.EndByDefault(room.Game, hand);
         
         await context.SaveChangesAsync();
         
-        foreach (var data in from each in room.Game.Hands select (Hand: each, Game: Enrich.ForHand(room.Game, each)))
-            await Hand(data.Hand).TurnCommitted(RoomId, data.Game);
-
-        await RoomSpectators.TurnCommitted(RoomId, room.Game);
+        await BroadcastTurnCommitted(room.Game);
         await Players(room.Game).UpdateAdministrator(RoomId, room.Administrator);
         await RoomSpectators.UpdateAdministrator(RoomId, room.Administrator);
         await Players(room.Game).UpdateHandStatus(RoomId, hand.Id, hand.Status);
         await RoomSpectators.UpdateHandStatus(RoomId, hand.Id, hand.Status);
 
         if (result is not null) await BroadcastGameOver(room.Game, result);
-    }
-
-    private static void RecomputeTurn(Room room, Hand player)
-    {
-        if (room.Game.CurrentHand.Id != player.Id) return;
-        if (room.Game.Hands.Count(hand => hand.Status is Active) <= 1) return;
-        
-        room.Game.CurrentHand.Turns.Add(new Turn
-        {
-            Type = TurnType.Void,
-            Hand = room.Game.CurrentHand,
-            CreatedAt = DateTimeOffset.UtcNow
-        });
-        
-        GameTurns.Advance(room.Game);
     }
 }
