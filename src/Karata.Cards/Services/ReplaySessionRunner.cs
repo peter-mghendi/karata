@@ -42,6 +42,7 @@ public sealed class ReplaySessionRunner(
                     break;
                 case TurnType.Void:
                     await replayer.SystemMessage(request.RoomId, new SystemMessage { Text = $"{username} voided their turn.", Type = Warning });
+                    if (turn.GameResult is not null) await replayer.EndGame(request.RoomId, turn.GameResult.ToData());
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();

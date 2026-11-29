@@ -27,4 +27,12 @@ public abstract class LiveRoomAwareService(
     protected IPlayerClient PlayerConnection(string connection) => players.Clients.Client(connection);
 
     protected IPlayerClient Players(Game game) => Hands([..game.Hands.Where(hand => hand.Status is not HandStatus.Invited)]);
+
+    protected async Task BroadcastGameOver(Game game, GameResultData result)
+    {
+        await Players(game).UpdateGameStatus(RoomId, game);
+        await RoomSpectators.UpdateGameStatus(RoomId, game);
+        await Players(game).EndGame(RoomId, result);
+        await RoomSpectators.EndGame(RoomId, result);
+    }
 }

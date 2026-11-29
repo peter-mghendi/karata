@@ -257,11 +257,7 @@ public sealed class LiveTurnProcessingService(
         turn.GameSnapshot = room.Game;
 
         await context.SaveChangesAsync();
-
-        await Players(room.Game).UpdateGameStatus(RoomId, room.Game);
-        await RoomSpectators.UpdateGameStatus(RoomId, room.Game);
-        await Players(room.Game).EndGame(RoomId, data);
-        await RoomSpectators.EndGame(RoomId, data);
+        await BroadcastGameOver(room.Game, data);
     }
 
     private async Task BroadcastTurnCommitted(Game game)

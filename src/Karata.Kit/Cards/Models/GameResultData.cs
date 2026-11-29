@@ -21,6 +21,18 @@ public record GameResultData
         };
     }
 
+    public static GameResultData WinByDefault(UserData winner)
+    {
+        return new GameResultData
+        {
+            Winner = winner,
+            Reason = $"{winner.Username} won by default: nobody else was still playing.",
+            ReasonType = MessageType.Success,
+            ResultType = GameResultType.Win,
+            CompletedAt = DateTimeOffset.UtcNow
+        };
+    }
+
     public static GameResultData Win(UserData winner)
     {
         return new GameResultData

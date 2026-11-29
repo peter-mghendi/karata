@@ -14,7 +14,10 @@ public partial class RoomMembershipService
         else hand.Status = HandStatus.Inactive;
 
         // Someone present always holds administration.
-        var handedOver = room.EnsurePresentAdministrator();
+        var handedOver = RoomAdministration.EnsurePresent(room);
+
+        // Whoever is left alone in a game in progress wins by default.
+        var result = GameEndings.EndByDefault(room.Game, hand);
 
         await context.SaveChangesAsync();
 
@@ -37,5 +40,7 @@ public partial class RoomMembershipService
             await others.UpdateAdministrator(RoomId, room.Administrator);
             await RoomSpectators.UpdateAdministrator(RoomId, room.Administrator);
         }
+
+        if (result is not null) await BroadcastGameOver(room.Game, result);
     }
 }

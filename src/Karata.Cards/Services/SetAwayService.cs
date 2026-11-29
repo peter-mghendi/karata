@@ -37,7 +37,8 @@ public class SetAwayService(
 
         hand.Status = Inactive;
         RecomputeTurn(room, hand);
-        room.EnsurePresentAdministrator();
+        RoomAdministration.EnsurePresent(room);
+        var result = GameEndings.EndByDefault(room.Game, hand);
         
         await context.SaveChangesAsync();
         
@@ -49,6 +50,8 @@ public class SetAwayService(
         await RoomSpectators.UpdateAdministrator(RoomId, room.Administrator);
         await Players(room.Game).UpdateHandStatus(RoomId, hand.Id, hand.Status);
         await RoomSpectators.UpdateHandStatus(RoomId, hand.Id, hand.Status);
+
+        if (result is not null) await BroadcastGameOver(room.Game, result);
     }
 
     private static void RecomputeTurn(Room room, Hand player)

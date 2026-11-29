@@ -20,7 +20,7 @@ public partial class RoomMembershipService
         hand.Status = HandStatus.Active;
 
         // If nobody present holds administration, whoever joins takes it.
-        var handedOver = room.EnsurePresentAdministrator();
+        var handedOver = RoomAdministration.EnsurePresent(room);
 
         // Save before telling anyone. A new hand only gets its ID here.
         await context.SaveChangesAsync();
