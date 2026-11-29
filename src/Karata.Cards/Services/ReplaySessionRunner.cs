@@ -23,13 +23,14 @@ public sealed class ReplaySessionRunner(
             switch (turn.Type)
             {
                 case TurnType.Deal:
-                    await replayer.MoveCardsFromDeckToHand(request.RoomId, turn.Hand.Id, turn.CardsPicked);
+                    // The first deal replaces the finished board with the opening position; each later one adds a hand.
+                    await replayer.TurnCommitted(request.RoomId, turn.GameSnapshot!);
                     break;
                 case TurnType.Fail:
                     await replayer.SystemMessage(request.RoomId, new SystemMessage { Text = turn.Problem!.Message, Type = Error });
                     break;
                 case TurnType.Play:
-                    await replayer.MoveCardsFromHandToPile(request.RoomId, turn.Hand.Id, turn.Delta!.Cards, false);
+                    await replayer.MoveCardsFromHandToPile(request.RoomId, turn.Hand.Id, turn.Delta!.Cards, true);
 
                     if (turn.ReclaimedPile) await replayer.ReclaimPile(request.RoomId);
                     if (turn.CardsPicked.Count > 0) await replayer.MoveCardsFromDeckToHand(request.RoomId, turn.Hand.Id, turn.CardsPicked);
@@ -43,6 +44,9 @@ public sealed class ReplaySessionRunner(
                 case TurnType.Void:
                     await replayer.SystemMessage(request.RoomId, new SystemMessage { Text = $"{username} voided their turn.", Type = Warning });
                     if (turn.GameResult is not null) await replayer.EndGame(request.RoomId, turn.GameResult.ToData());
+
+                    // Only the turn that ends a game by default carries a snapshot.
+                    if (turn.GameSnapshot is not null) await replayer.TurnCommitted(request.RoomId, turn.GameSnapshot);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();

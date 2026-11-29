@@ -28,7 +28,7 @@ public sealed class ReplayProcessor(IServiceScopeFactory factory, IHubContext<Re
         var replayer = replayers.Clients.User(request.UserId);
         var room = await context.Rooms.FindAsync(request.RoomId);
         var watcher = room!.Game.Hands.SingleOrDefault(hand => hand.Player.Id == request.UserId);
-        var turns = room!.Game.Hands.SelectMany(hand => hand.Turns).OrderBy(turn => turn.CreatedAt);
+        var turns = room!.Game.Hands.SelectMany(hand => hand.Turns).OrderBy(turn => turn.CreatedAt).ThenBy(turn => turn.Id);
 
         var cts = new CancellationTokenSource();
         var runner = new ReplaySessionRunner(request, [.. turns], replayer, cts.Token);

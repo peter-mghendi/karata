@@ -25,8 +25,8 @@ public class GameStartService(
 
         ValidateGameState(room);
         var lapsed = RemoveAbsentHands(room);
-        DealCards(room);
         room.Game.Status = Ongoing;
+        DealCards(room);
 
         await context.SaveChangesAsync();
         await NotifyAsync(room, lapsed);
@@ -77,8 +77,17 @@ public class GameStartService(
             var dealt = deck.DealMany(DealCount);
             logger.LogDebug("Dealing {Count} cards to {User}. Cards: {Cards}.", DealCount, hand.Player.Username, string.Join(", ", dealt));
 
-            hand.Turns.Add(new Turn { CardsPicked = dealt, Type = TurnType.Deal, Hand = hand, CreatedAt = DateTimeOffset.UtcNow });
             foreach (var card in dealt) hand.Cards.Add(card);
+
+            // Each deal records the board after it, so a replay can start from the first deal.
+            hand.Turns.Add(new Turn
+            {
+                CardsPicked = dealt,
+                Type = TurnType.Deal,
+                Hand = hand,
+                CreatedAt = DateTimeOffset.UtcNow,
+                GameSnapshot = game.ToData()
+            });
         }
 
         logger.LogDebug("Finished dealing cards.");
