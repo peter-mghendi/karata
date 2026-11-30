@@ -4,53 +4,48 @@ namespace Karata.Cards.Services;
 
 public partial class RoomMembershipService
 {
-    public async Task LeaveAsync(string connection)
+    public async Task LeaveAsync()
     {
         var room = (await context.Rooms.FindAsync(RoomId))!;
-        var player = (await context.Users.FindAsync(CallerPlayerId))!;
-        var hand = room.Game.Hands.Single(h => h.Player.Id == player.Id);
+        var hand = room.Game.Hands.Single(h => h.Player.Id == CallerPlayerId);
 
-        switch (room.Game.Status)
-        {
-            case GameStatus.Lobby:
-                if (room.Game.Hands.Count > 1)
-                {
-                    room.Game.Hands.Remove(hand);
-                }
-                else
-                {
-                    room.Game.Hands.Single(h => h.Player.Id == player.Id).Status = HandStatus.Inactive;
-                }
-                
-                presence.RemovePresence(CallerPlayerId, room.Id.ToString());
-                
-                await AddToRoom(connection);
-                await Caller.RemoveFromRoom(RoomId);
-                await Hands(room.Game.HandsExceptPlayerId(CallerPlayerId)).RemoveHandFromRoom(RoomId, hand.Id);
-                await RoomSpectators.RemoveHandFromRoom(RoomId, hand.Id);
-                break;
-            case GameStatus.Ongoing:
-                hand.Status = HandStatus.Inactive;
+        var removed = room.Game.Status is GameStatus.Lobby && room.Game.Hands.Count > 1;
+        if (removed) room.Game.Hands.Remove(hand);
+        else hand.Status = HandStatus.Inactive;
 
-                presence.RemovePresence(CallerPlayerId, room.Id.ToString());
+        // Leaving on your turn moves it on, so the game isn't held up.
+        var passed = GameTurns.PassOver(room.Game, hand);
 
-                await AddToRoom(connection);
-                await Caller.RemoveFromRoom(RoomId);
-                await Hands(room.Game.HandsExceptPlayerId(CallerPlayerId)).UpdateHandStatus(RoomId, hand.Id, hand.Status);
-                await RoomSpectators.RemoveHandFromRoom(RoomId, hand.Id);
-                break;
-            case GameStatus.Over:
-                hand.Status = HandStatus.Inactive;
-                
-                presence.RemovePresence(CallerPlayerId, room.Id.ToString());
+        // Someone present always holds administration.
+        var handedOver = RoomAdministration.EnsurePresent(room);
 
-                await AddToRoom(connection);
-                await Caller.RemoveFromRoom(RoomId);
-                await Hands(room.Game.HandsExceptPlayerId(CallerPlayerId)).UpdateHandStatus(RoomId, hand.Id, hand.Status);
-                await RoomSpectators.RemoveHandFromRoom(RoomId, hand.Id);
-                break;
-        }
-        
+        // Whoever is left alone in a game in progress wins by default.
+        var result = GameEndings.EndByDefault(room.Game, hand);
+
         await context.SaveChangesAsync();
+
+        await Caller.RemoveFromRoom(RoomId);
+
+        var others = Hands(room.Game.HandsExceptPlayerId(CallerPlayerId));
+        if (removed)
+        {
+            await others.RemoveHandFromRoom(RoomId, hand.Id);
+            await RoomSpectators.RemoveHandFromRoom(RoomId, hand.Id);
+        }
+        else
+        {
+            await others.UpdateHandStatus(RoomId, hand.Id, hand.Status);
+            await RoomSpectators.UpdateHandStatus(RoomId, hand.Id, hand.Status);
+        }
+
+        if (passed) await BroadcastTurnCommitted(room.Game);
+
+        if (handedOver)
+        {
+            await others.UpdateAdministrator(RoomId, room.Administrator);
+            await RoomSpectators.UpdateAdministrator(RoomId, room.Administrator);
+        }
+
+        if (result is not null) await BroadcastGameOver(room.Game, result);
     }
 }

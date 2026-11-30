@@ -38,8 +38,9 @@ public static class RoomHandHandler
             var hand = new Hand { Player = invitee, Status = HandStatus.Invited };
             room.Game.Hands.Add(hand);
             await context.SaveChangesAsync();
-            
-            await players.Clients.Group(room.Id.ToString()).AddHandToRoom(room.Id, hand.Id, hand.Player.ToData(), hand.Status);
+
+            var seated = room.Game.Hands.Where(h => h.Status is HandStatus.Active).Select(h => h.Player.Id).ToList();
+            await players.Clients.Users(seated).AddHandToRoom(room.Id, hand.Id, hand.Player.ToData(), hand.Status);
             await spectators.Clients.Group(room.Id.ToString()).AddHandToRoom(room.Id, hand.Id, hand.Player.ToData(), hand.Status);
 
             return TypedResults.NoContent();

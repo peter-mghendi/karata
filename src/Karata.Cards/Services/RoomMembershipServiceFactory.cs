@@ -8,10 +8,9 @@ namespace Karata.Cards.Services;
 public class RoomMembershipServiceFactory(
     IHubContext<PlayerHub, IPlayerClient> players,
     IHubContext<SpectatorHub, ISpectatorClient> spectators,
-    CardsContext context,
-    PresenceService presence
+    CardsContext context
 )
 {
     public RoomMembershipService Create(Guid room, string player) => 
-        new(players, spectators, context, presence, room, player);
+        new(players, spectators, context, room, player);
 }

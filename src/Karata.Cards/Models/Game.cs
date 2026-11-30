@@ -39,18 +39,17 @@ public class Game
 
     public HashSet<Hand> HandsExceptPlayerId(string playerId) => Hands.Where(h => h.Player.Id != playerId).ToHashSet();
 
-    private GameData ToData() => new()
+    /// <summary>The whole game, with every card real. Never send this as it is: send a view from <see cref="Services.GameViews"/>.</summary>
+    public GameData ToData() => new()
     {
         IsReversed = IsReversed,
         Status = Status,
         Request = Request,
         Pick = Pick,
         CurrentTurn = CurrentTurn,
-        Deck = new Deck(Enumerable.Repeat(new Card(), Deck.Count)),
-        Pile = Pile,
-        Hands = Hands.Select(h => h.ToData()).ToList(),
+        Deck = new Deck(Deck.Reverse()),
+        Pile = new Pile(Pile.Reverse()),
+        Hands = [..Hands.Select(hand => hand.ToData() with { Cards = [..hand.Cards] })],
         Result = Result?.ToData(),
     };
-    
-    public static implicit operator GameData(Game game) => game.ToData();
 }

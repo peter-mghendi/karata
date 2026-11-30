@@ -45,6 +45,16 @@
                             <div class="game-column">
                                 <GameStatusBar Game="game" Me="CurrentHand"/>
 
+                                @if (CurrentHand.Status is Inactive)
+                                {
+                                    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">
+                                        <MudStack Row AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+                                            <MudText>You're marked away. The game carries on without you, and you can't win until you're back.</MudText>
+                                            <MudButton Variant="Variant.Text" Color="Color.Warning" OnClick="@ComeBack">I'm back</MudButton>
+                                        </MudStack>
+                                    </MudAlert>
+                                }
+
                                 <div class="game-area">
                                     @if (_table)
                                     {
@@ -210,6 +220,7 @@
     private TurnStore _turn = new([], []);
     private string? _username;
     private readonly CompositeDisposable _subscriptions = new();
+    private readonly SerialDisposable _bindings = new();
 
     private bool BotPresent => _room!.State.Game.Hands.Any(hand => hand is { Player.Username: "service-account-karata-bot", Status: Active });
     
@@ -264,8 +275,11 @@
             Snackbar.Add($"{user.Username} has joined the room", Severity.Info, c => c.SnackbarVariant = Variant.Text);
         }).DisposeWith(_subscriptions);
 
+        // Joining again, such as coming back from being away, replaces the room's state and what's bound to it.
         _session.Events.AddToRoom.Subscribe(room =>
         {
+            var (previousRoom, previousTurn) = (_room, _turn);
+
             _room = new RoomStore(room, [
                 new LoggingInterceptor<RoomData>(LoggerFactory),
                 new TimingInterceptor<RoomData>(LoggerFactory)
@@ -275,13 +289,13 @@
                 new TimingInterceptor<ImmutableList<Card>>(LoggerFactory)
             ]);
 
-            _room.Changes
-                .Merge<object>(_turn.Changes)
-                .Throttle(TimeSpan.FromMilliseconds(500))
-                .Subscribe(OnStoreChanged)
-                .DisposeWith(_subscriptions);
+            _bindings.Disposable = new CompositeDisposable(
+                _room.Changes.Merge<object>(_turn.Changes).Subscribe(OnStoreChanged),
+                _session.Events.BindRoomState(_room)
+            );
 
-            _session.Events.BindRoomState(_room).DisposeWith(_subscriptions);
+            previousRoom?.Dispose();
+            previousTurn.Dispose();
             StateHasChanged();
         }).DisposeWith(_subscriptions);
 
@@ -380,6 +394,8 @@
 
     async Task StartGame() => await _session!.StartGame();
 
+    async Task ComeBack() => await _session!.JoinRoom();
+
     async Task PerformCurrentTurn() => await PerformTurn([.._turn.State]);
 
     async Task PerformEmptyTurn() => await PerformTurn([]);
@@ -435,6 +451,7 @@
         Authenticator.AuthenticationStateChanged -= OnAuthStateChanged;
 
         _subscriptions.Dispose();
+        _bindings.Dispose();
         _room?.Dispose();
         _turn.Dispose();
     }

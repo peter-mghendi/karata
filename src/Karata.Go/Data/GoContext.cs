@@ -11,12 +11,7 @@ public class GoContext(DbContextOptions<GoContext> options) : KarataContext<User
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        
-        modelBuilder.Entity<Link>().HasKey(x => x.Slug);
-        modelBuilder.Entity<Link>()
-            .HasOne(link => link.Creator)
-            .WithMany()
-            .IsRequired()
-            .OnDelete(DeleteBehavior.Restrict); 
+
+        modelBuilder.ApplyConfiguration(LinkConfiguration.Instance);
     }
 }

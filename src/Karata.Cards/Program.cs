@@ -45,7 +45,6 @@ builder.Services
     });
 
 builder.Services.AddSingleton<IKarataEngine, TwoPassKarataEngine>();
-builder.Services.AddSingleton<PresenceService>();
 builder.Services.AddSingleton<ReplayProcessor>();
 builder.Services.AddTransient<GameStartServiceFactory>();
 builder.Services.AddTransient<RoomMembershipServiceFactory>();

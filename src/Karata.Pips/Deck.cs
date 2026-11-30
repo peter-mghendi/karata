@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Karata.Pips.Extensions;
 using static Karata.Pips.Card.CardColor;
 using static Karata.Pips.Card.CardFace;
@@ -5,6 +6,7 @@ using static Karata.Pips.Card.CardSuit;
 
 namespace Karata.Pips;
 
+[JsonConverter(typeof(CardStackJsonConverter<Deck>))]
 public class Deck : Stack<Card>
 {
 

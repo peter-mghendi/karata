@@ -42,7 +42,7 @@ public interface IReplayerClient
     Task UpdateAdministrator(Guid roomId, UserData administrator);
     
     // Updates the game status
-    Task UpdateGameStatus(Guid roomId, GameStatus status);
+    Task UpdateGameStatus(Guid roomId, GameData game);
     
     // Updates hand status
     Task UpdateHandStatus(Guid roomId, long handId, HandStatus status);

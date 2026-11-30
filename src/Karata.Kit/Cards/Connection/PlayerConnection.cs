@@ -127,7 +127,7 @@ public sealed partial class PlayerConnection(Uri host) : IUserConnection<PlayerC
     {
         if (Hub is null) throw new InvalidOperationException("Hub not initialized");
         
-        var session = new Session(roomId, Hub, parameters);
+        var session = new Session(roomId, Hub, parameters, spawned => Sessions.TryRemove(new(roomId, spawned)));
         return !Sessions.TryAdd(roomId, session) ? throw new InvalidOperationException("Already joined") : session;
     }
 

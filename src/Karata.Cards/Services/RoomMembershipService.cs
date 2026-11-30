@@ -9,7 +9,6 @@ public partial class RoomMembershipService(
     IHubContext<PlayerHub, IPlayerClient> players,
     IHubContext<SpectatorHub, ISpectatorClient> spectators,
     CardsContext context,
-    PresenceService presence,
     Guid roomId,
     string player
 ) : LiveRoomAwareService(players, spectators, roomId, player);

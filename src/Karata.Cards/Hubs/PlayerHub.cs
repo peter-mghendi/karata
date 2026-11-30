@@ -6,9 +6,6 @@ using Karata.Runtime.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.EntityFrameworkCore;
-using static System.Guid;
-using static Karata.Kit.Cards.Models.GameStatus;
 
 namespace Karata.Cards.Hubs;
 
@@ -16,34 +13,16 @@ namespace Karata.Cards.Hubs;
 public class PlayerHub(
     CurrentUserService<CardsContext, User> currentUser,
     ILogger<PlayerHub> logger,
-    CardsContext context,
-    PresenceService presence,
     RoomMembershipServiceFactory membership
 ) : Hub<IPlayerClient>
 {
-    public override async Task OnDisconnectedAsync(Exception? exception)
-    {
-        await base.OnDisconnectedAsync(exception);
-
-        var user = await currentUser.RequireAsync();
-        logger.LogDebug(exception, "User {User} disconnected.", user.Id);
-
-        if (!presence.TryGetPresence(user.Id, out var rooms) || rooms is null) return;
-
-        var ids = rooms.Select(Parse);
-        var disconnects = await context.Rooms.Where(r => ids.Contains(r.Id) && r.Game.Status != Ongoing)
-            .ToListAsync();
-
-        await Task.WhenAll(tasks: from room in disconnects select Disconnect(room.Id)); 
-    }
-
     public async Task JoinRoom(Guid roomId)
     {
         try
         {
             var user = await currentUser.RequireAsync();
             logger.LogDebug("User {User} is joining room {Room}.", user.Id, roomId);
-            await membership.Create(roomId, user.Id).JoinAsync(Context.ConnectionId);
+            await membership.Create(roomId, user.Id).JoinAsync();
         }
         catch (KarataException exception)
         {
@@ -51,7 +30,19 @@ public class PlayerHub(
         }
     }
 
-    public async Task LeaveRoom(Guid roomId) => await Disconnect(roomId);
+    public async Task LeaveRoom(Guid roomId)
+    {
+        try
+        {
+            var user = await currentUser.RequireAsync();
+            logger.LogDebug("User {User} is leaving room {Room}.", user.Id, roomId);
+            await membership.Create(roomId, user.Id).LeaveAsync();
+        }
+        catch (KarataException exception)
+        {
+            await Clients.Caller.SystemMessage(roomId, exception.SystemMessage);
+        }
+    }
 
     public async Task StartGame([FromServices] GameStartServiceFactory factory, Guid roomId)
     {
@@ -103,20 +94,6 @@ public class PlayerHub(
             var user = await currentUser.RequireAsync();
             logger.LogDebug("User {User} is setting player - {Player} as away in room {Room}.", user.Id, voideeId, roomId);
             await factory.Create(roomId, user.Id).ExecuteAsync(voideeId);
-        }
-        catch (KarataException exception)
-        {
-            await Clients.Caller.SystemMessage(roomId, exception.SystemMessage);
-        }
-    }
-
-    private async Task Disconnect(Guid roomId)
-    {
-        try
-        {
-            var user = await currentUser.RequireAsync();
-            logger.LogDebug("User {User} is leaving room {Room}.", user.Id, roomId);
-            await membership.Create(roomId, Context.UserIdentifier!).LeaveAsync(user.Id);
         }
         catch (KarataException exception)
         {

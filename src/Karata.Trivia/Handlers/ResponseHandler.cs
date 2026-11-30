@@ -4,39 +4,37 @@ using Karata.Trivia.Data;
 using Karata.Trivia.Extensions;
 using Karata.Trivia.Models;
 using Karata.Trivia.Services;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace Karata.Trivia.Controllers;
+namespace Karata.Trivia.Handlers;
 
-[Authorize]
-[ApiController]
-[Route("api/games/{identifier:guid}/rounds/{index:int}/responses")]
-public class ResponseController(CurrentUserService<TriviaContext, User> current, TriviaContext context) : ControllerBase
+public static class ResponseHandler
 {
     // TODO: [Notifications] Send notification
     // POST: api/games/0085f04e-8a30-449e-91e1-38899b4d3ed5/rounds/3/responses
-    [HttpPost]
-    public async Task<ActionResult<IEnumerable<ResponseData>>> PostResponse(
+    public static async Task<Results<Ok<List<ResponseData>>, NotFound, BadRequest, Conflict>> PostResponse(
+        [FromServices] CurrentUserService<TriviaContext, User> current,
+        [FromServices] TriviaContext context,
         [FromRoute] Guid identifier,
         [FromRoute] int index,
         [FromBody] ResponseRequest request
     )
     {
-        var game = await GetGameAsync(identifier);
-        if (game is null) return NotFound();
+        var game = await GetGameAsync(context, identifier);
+        if (game is null) return TypedResults.NotFound();
 
         var user = await current.RequireAsync();
-        if (game.Players.All(player => player.Id != user.Id)) return BadRequest();
+        if (game.Players.All(player => player.Id != user.Id)) return TypedResults.BadRequest();
 
         var round = game.Rounds.SingleOrDefault(r => r.Index == index);
-        if (round is null) return BadRequest();
+        if (round is null) return TypedResults.BadRequest();
 
-        if (round.Responses.Any(r => r.User.Id == user.Id)) return Conflict();
+        if (round.Responses.Any(r => r.User.Id == user.Id)) return TypedResults.Conflict();
 
-        var choice = round.Question.Choices.SingleOrDefault(c => c.Id == request.ChoiceId);
-        if (choice is null && request.ChoiceId is not 0) return BadRequest();
+        var choice = request.ChoiceId is { } id ? round.Question.Choices.SingleOrDefault(c => c.Id == id) : null;
+        if (request.ChoiceId is not null && choice is null) return TypedResults.BadRequest();
 
         var response = new Response
         {
@@ -53,10 +51,10 @@ public class ResponseController(CurrentUserService<TriviaContext, User> current,
         await context.SaveChangesAsync();
 
         // User has responded, do not obfuscate the response.
-        return round.Responses.Select(r => r.ToData()).ToList();
+        return TypedResults.Ok(round.Responses.Select(r => r.ToData()).ToList());
     }
 
-    private async Task<Game?> GetGameAsync(Guid id) => await context.Games
+    private static async Task<Game?> GetGameAsync(TriviaContext context, Guid id) => await context.Games
         .Include(g => g.Topic)
         .Include(g => g.Players)
         .Include(g => g.Rounds)
@@ -69,7 +67,6 @@ public class ResponseController(CurrentUserService<TriviaContext, User> current,
         .ThenInclude(r => r.Responses)
         .ThenInclude(r => r.User)
         .SingleOrDefaultAsync(g => g.Id == id);
-
 
     private static int CalculatePoints(Round round, Choice? choice, int time) => choice switch
     {
