@@ -1,6 +1,5 @@
 @using Karata.Kit.Cards
 @using Karata.Kit.Cards.Models
-@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 
 @inject Client Cards
 @inject NavigationManager Navigator
@@ -52,10 +51,6 @@
         {
             var room = await Cards.Rooms.CreateAsync(new RoomRequest(RoomVisibility.Public));
             Navigator.NavigateTo($"/cards/game/{room.Id}/play");
-        }
-        catch (AccessTokenNotAvailableException ex)
-        {
-            ex.Redirect();
         }
         catch (Exception)
         {

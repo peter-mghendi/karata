@@ -3,7 +3,6 @@
 @using Humanizer
 @using Karata.Kit.Cards
 @using Karata.Kit.Cards.Models
-@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 
 @attribute [Authorize]
 
@@ -169,10 +168,6 @@
 
             var page = await Cards.Rooms.QueryAsync(query);
             _rooms = page.Items;
-        }
-        catch (AccessTokenNotAvailableException ex)
-        {
-            ex.Redirect();
         }
         finally
         {

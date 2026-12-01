@@ -4,7 +4,6 @@
 @using Howler.Blazor.Components
 @using Karata.Kit.Trivia
 @using Karata.Kit.Trivia.Models
-@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 
 @attribute [Authorize]
 
@@ -221,10 +220,6 @@
             }
 
             await PlayAsync(_cts.Token);
-        }
-        catch (AccessTokenNotAvailableException ex)
-        {
-            ex.Redirect();
         }
         catch (OperationCanceledException)
         {

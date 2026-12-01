@@ -3,7 +3,6 @@
 @using Karata.Kit.Platform
 @using Karata.Kit.Platform.Models
 @using Karata.Surface.Security
-@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 
 @implements IDisposable
 
@@ -134,11 +133,6 @@
 
             _user = await Platform.Profiles.GetAsync(Username);
         }
-        catch (AccessTokenNotAvailableException ex)
-        {
-            ex.Redirect();
-            return;
-        }
         catch (Exception)
         {
             _failed = true;
@@ -163,10 +157,6 @@
                     string.Equals(activity.Actor.Username, _user!.Username, StringComparison.OrdinalIgnoreCase))
             ];
             _activityFailed = false;
-        }
-        catch (AccessTokenNotAvailableException ex)
-        {
-            ex.Redirect();
         }
         catch (Exception)
         {
