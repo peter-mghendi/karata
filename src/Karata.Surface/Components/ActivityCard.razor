@@ -1,4 +1,5 @@
 @using Humanizer
+@using Karata.Kit.Configuration
 @using Karata.Kit.Platform.Models
 
 <MudStack Row AlignItems="AlignItems.Start" Spacing="3" Class="pa-3">
@@ -38,7 +39,7 @@
                 @foreach (var action in Activity.Actions)
                 {
                     <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="ActionColor(action)"
-                               Href="@action.Href.ToString()">
+                               Href="@Href(action)">
                         @action.Text
                     </MudButton>
                 }
@@ -52,9 +53,16 @@
 
     [Parameter] public bool ShowActor { get; set; } = true;
 
+    [Inject(Key = nameof(Web))]
+    public required HostConfiguration Web { get; set; }
+
     private string Initial => Activity.Actor.Username.FirstOrDefault() is { } first
         ? char.ToUpperInvariant(first).ToString()
         : "?";
+
+    // Links to Web stay in this app. Desktop's webview would otherwise leave the app for the website.
+    private string Href(ActionData action) =>
+        new Uri(Web.Host).IsBaseOf(action.Href) ? action.Href.PathAndQuery : action.Href.ToString();
 
     private static Color ActionColor(ActionData action) =>
         Enum.TryParse<Color>(action.Type, ignoreCase: true, result: out var color) ? color : Color.Default;
