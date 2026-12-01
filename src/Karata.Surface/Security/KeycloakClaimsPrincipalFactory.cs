@@ -21,26 +21,7 @@ public class KeycloakClaimsPrincipalFactory(IAccessTokenProviderAccessor accesso
         if (!account.AdditionalProperties.TryGetValue("realm_access", out var json) || json is not JsonElement element)
             return user;
 
-        identity.AddRolesFromElement(element);
+        identity.AddRealmRoles(element);
         return user;
-    }
-}
-
-file static class RoleMapper
-{
-    extension(ClaimsIdentity identity)
-    {
-        public void AddRolesFromElement(JsonElement parentElement)
-        {
-            if (!parentElement.TryGetProperty("roles", out var roles) ||
-                roles.ValueKind is not JsonValueKind.Array) return;
-
-            var claims = from role in roles.EnumerateArray()
-                let value = role.GetString()
-                where value is [_, ..] && !identity.HasClaim(identity.RoleClaimType, value)
-                select new Claim(identity.RoleClaimType, value);
-
-            identity.AddClaims(claims);
-        }
     }
 }

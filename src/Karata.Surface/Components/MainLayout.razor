@@ -30,16 +30,16 @@
                              Typo="Typo.body2" Class="me-4">
                         hi, @context.User.Identity!.Name!
                     </MudLink>
-                    <MudLink OnClick="@(() => Authenticator.Logout())" Typo="Typo.body2" Class="me-4"
+                    <MudLink OnClick="@(() => Authenticator.LogoutAsync())" Typo="Typo.body2" Class="me-4"
                              Color="Color.Error">
                         end session
                     </MudLink>
                 </Authorized>
                 <NotAuthorized>
-                    <MudLink OnClick="@(() => Authenticator.Register())" Typo="Typo.body2" Class="me-4">
+                    <MudLink OnClick="@(() => Authenticator.RegisterAsync())" Typo="Typo.body2" Class="me-4">
                         register
                     </MudLink>
-                    <MudLink OnClick="@(() => Authenticator.Login())" Typo="Typo.body2" Class="me-2"
+                    <MudLink OnClick="@(() => Authenticator.LoginAsync())" Typo="Typo.body2" Class="me-2"
                              Color="Color.Primary">
                         log in
                     </MudLink>

@@ -23,7 +23,7 @@
                          Typo="Typo.body2" Class="me-4">
                     hi, @auth.User.Identity!.Name!
                 </MudLink>
-                <MudLink OnClick="@(() => Authenticator.Logout())" Typo="Typo.body2" Class="me-4"
+                <MudLink OnClick="@(() => Authenticator.LogoutAsync())" Typo="Typo.body2" Class="me-4"
                          Color="Color.Error">
                     end session
                 </MudLink>

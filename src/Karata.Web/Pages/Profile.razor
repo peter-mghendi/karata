@@ -72,7 +72,7 @@
                     @if (IsMe)
                     {
                         <MudButton Variant="Variant.Outlined" Size="Size.Small"
-                                   StartIcon="@Icons.Material.Rounded.Edit" Href="@Auth.Profile()">
+                                   StartIcon="@Icons.Material.Rounded.Edit" OnClick="@(() => Auth.OpenAccountAsync())">
                             Edit profile
                         </MudButton>
                     }

@@ -35,6 +35,8 @@ public static class DependencyInjection
             })
             .AddAccountClaimsPrincipalFactory<KeycloakClaimsPrincipalFactory>();
 
+            services.AddScoped<AuthenticationHelper, BrowserAuthenticationHelper>();
+
             return services;
         }
 
@@ -45,7 +47,6 @@ public static class DependencyInjection
             services.AddMudServices();
             services.AddMudExtensions();
             services.AddScoped<SurfaceTheme>();
-            services.AddScoped<AuthenticationHelper>();
             services.AddScoped<IHowl, Howl>();
             services.AddScoped<IHowlGlobal, HowlGlobal>();
 
