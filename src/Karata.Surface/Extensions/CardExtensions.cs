@@ -9,11 +9,11 @@ public static class CardExtensions
     {
         public string ImageSource(bool faceUp = true)
         {
-            if (!faceUp) return "img/cards/Back.svg";
+            if (!faceUp) return "_content/Karata.Surface/img/cards/Back.svg";
         
             return card is { Face: Joker }
-                ? $"img/cards/{card.Suit.ToString()}.svg"
-                : $"img/cards/{card.Face.ToString()}{card.Suit.ToString()}.svg";
+                ? $"_content/Karata.Surface/img/cards/{card.Suit.ToString()}.svg"
+                : $"_content/Karata.Surface/img/cards/{card.Face.ToString()}{card.Suit.ToString()}.svg";
         }
     }
 }

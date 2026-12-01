@@ -269,7 +269,7 @@
 
             if (TimeLeft < TickerThreshold && _ticker < 0)
             {
-                _ticker = await Howl.Play("/audio/ticker.mp3");
+                _ticker = await Howl.Play("/_content/Karata.Surface/audio/ticker.mp3");
             }
 
             StateHasChanged();
@@ -322,7 +322,7 @@
             _selection = (choice.Id, color);
         }
 
-        await Howl.Play($"/audio/{source}.mp3");
+        await Howl.Play($"/_content/Karata.Surface/audio/{source}.mp3");
         StateHasChanged();
     }
 

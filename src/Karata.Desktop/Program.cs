@@ -16,8 +16,7 @@ class Program
     {
         var builder = PhotinoBlazorAppBuilder.CreateDefault(args);
         
-        // TODO: [Desktop] Configuration
-        var environment = "Development";
+        var environment = Configuration.Environment;
         var client = Configuration.Client[environment];
 
         builder.Services.AddLogging();
@@ -37,6 +36,11 @@ class Program
             {
                 platform.Host = new Uri(Configuration.Platform[environment].Host);
                 platform.TokenProvider = () => services.GetRequiredService<DesktopIdentity>().GetAccessTokenAsync();
+            })
+            .AddKarataTrivia((trivia, services) =>
+            {
+                trivia.Host = new Uri(Configuration.Trivia[environment].Host);
+                trivia.TokenProvider = () => services.GetRequiredService<DesktopIdentity>().GetAccessTokenAsync();
             })
             .AddKarataSurface()
             .AddKarataBotInterface(new Uri(Configuration.Bot[environment].Host));
