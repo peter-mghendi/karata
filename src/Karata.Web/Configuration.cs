@@ -43,4 +43,10 @@ public static class Configuration
         ["Development"] = new(Host: "https://localhost:7244"),
         ["Production"] = new(Host: "https://trivia.karata.app")
     };
+
+    public static readonly Dictionary<string, HostConfiguration> Web = new()
+    {
+        ["Development"] = new(Host: "https://localhost:7241"),
+        ["Production"] = new(Host: "https://web.karata.app")
+    };
 }

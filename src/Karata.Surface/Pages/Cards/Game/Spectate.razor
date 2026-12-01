@@ -180,7 +180,8 @@
 
     private IEnumerable<Entry> Visible => _all ? _entries : _entries.Take(Recent);
 
-    private void OnStoreChanged(RoomData room) => StateHasChanged();
+    // Hub events arrive on background threads in Desktop, so rendering and navigating go through InvokeAsync.
+    private void OnStoreChanged(RoomData room) => InvokeAsync(StateHasChanged);
 
     protected override async Task OnInitializedAsync()
     {
@@ -201,7 +202,7 @@
         {
             if (room.Game.Status is GameStatus.Over)
             {
-                Navigator.NavigateTo($"/cards/game/{room.Id}/results");
+                InvokeAsync(() => Navigator.NavigateTo($"/cards/game/{room.Id}/results"));
                 return;
             }
 
@@ -216,11 +217,11 @@
         }).DisposeWith(_subscriptions);
 
         _session.Events.TurnCommitted
-            .Subscribe(game => _ = RefreshTurnsAsync())
+            .Subscribe(game => _ = InvokeAsync(RefreshTurnsAsync))
             .DisposeWith(_subscriptions);
 
         _session.Events.EndGame
-            .Subscribe(_ => Navigator.NavigateTo($"/cards/game/{Id}/results"))
+            .Subscribe(_ => InvokeAsync(() => Navigator.NavigateTo($"/cards/game/{Id}/results")))
             .DisposeWith(_subscriptions);
 
         _session.Events.SystemMessage.Subscribe(ShowMessage).DisposeWith(_subscriptions);
@@ -231,9 +232,11 @@
                 _session.Dispose();
                 _store?.Dispose();
 
-                StateHasChanged();
-
-                Navigator.NavigateTo("/cards/game/join");
+                InvokeAsync(() =>
+                {
+                    StateHasChanged();
+                    Navigator.NavigateTo("/cards/game/join");
+                });
             })
             .DisposeWith(_subscriptions);
 
@@ -251,7 +254,7 @@
                 if (game.Status is GameStatus.Over) return;
 
                 Snackbar.Add($"The game is now {game.Status.ToString().ToLower()}.", Severity.Info, c => c.SnackbarVariant = Variant.Text);
-                _ = RefreshTurnsAsync();
+                _ = InvokeAsync(RefreshTurnsAsync);
             })
             .DisposeWith(_subscriptions);
 

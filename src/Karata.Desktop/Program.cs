@@ -24,6 +24,7 @@ class Program
         builder.Services
             .AddAuthorizationCore()
             .AddSingleton(client)
+            .AddKeyedSingleton(nameof(Configuration.Web), Configuration.Web[environment])
             .AddSingleton<DesktopIdentity>()
             .AddScoped<AuthenticationStateProvider, DesktopAuthenticationStateProvider>()
             .AddScoped<AuthenticationHelper, DesktopAuthenticationHelper>()
