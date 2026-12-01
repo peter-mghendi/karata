@@ -1,5 +1,8 @@
-﻿using Karata.Kit;
+﻿using Karata.Desktop.Security;
+using Karata.Kit;
 using Karata.Surface;
+using Karata.Surface.Security;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Photino.Blazor;
 using Photino.NET;
@@ -15,26 +18,25 @@ class Program
         
         // TODO: [Desktop] Configuration
         var environment = "Development";
+        var client = Configuration.Client[environment];
 
         builder.Services.AddLogging();
         builder.RootComponents.Add<App>("#app");
         builder.Services
-            .AddKarataOidc(Configuration.Client[environment])
+            .AddAuthorizationCore()
+            .AddSingleton(client)
+            .AddSingleton<DesktopIdentity>()
+            .AddScoped<AuthenticationStateProvider, DesktopAuthenticationStateProvider>()
+            .AddScoped<AuthenticationHelper, DesktopAuthenticationHelper>()
             .AddKarataCards((cards, services) =>
             {
                 cards.Host = new Uri(Configuration.Cards[environment].Host);
-                cards.TokenProvider = () => Task.FromResult(string.Empty)!;
-                
-                // TODO: [Desktop] Investigate WebViewNavigationManager bug blocking desktop auth
-                // karata.TokenProvider = async () => await TokenProvider.ProvideAsync(services);
+                cards.TokenProvider = () => services.GetRequiredService<DesktopIdentity>().GetAccessTokenAsync();
             })
             .AddKarataPlatform((platform, services) =>
             {
                 platform.Host = new Uri(Configuration.Platform[environment].Host);
-                platform.TokenProvider = () => Task.FromResult(string.Empty)!;
-                
-                // TODO: [Desktop] Investigate WebViewNavigationManager bug blocking desktop auth
-                // karata.TokenProvider = async () => await TokenProvider.ProvideAsync(services);
+                platform.TokenProvider = () => services.GetRequiredService<DesktopIdentity>().GetAccessTokenAsync();
             })
             .AddKarataSurface()
             .AddKarataBotInterface(new Uri(Configuration.Bot[environment].Host));

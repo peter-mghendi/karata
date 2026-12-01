@@ -190,6 +190,11 @@
           "Microsoft.Extensions.Http": "8.0.0"
         }
       },
+      "Duende.IdentityModel": {
+        "type": "Transitive",
+        "resolved": "8.1.0",
+        "contentHash": "ncmC2ISg0efTqY74xI6gaLKlv4mErT5ruYK262dkSnAv07g9qYC2++q7AWWs1FyP2c0YZ6LvUtcoJmxZqYyVrA=="
+      },
       "Fractions": {
         "type": "Transitive",
         "resolved": "7.3.0",
@@ -1581,6 +1586,7 @@
       "karata-desktop": {
         "type": "Project",
         "dependencies": {
+          "Duende.IdentityModel.OidcClient": "[7.1.1, )",
           "Karata.Surface": "[1.0.0, )",
           "Photino.Blazor": "[4.0.13, )"
         }
@@ -1731,6 +1737,15 @@
         "contentHash": "Xe95ljYZI6NQZejyUIoGn0nl7Fo9kSZRPjGWHPVTUS+pZ0/RBdUq3dmXXfO82VjQ3eCJLqIJwcBrnzCQxjAHUA==",
         "dependencies": {
           "MudBlazor": "9.14.0"
+        }
+      },
+      "Duende.IdentityModel.OidcClient": {
+        "type": "CentralTransitive",
+        "requested": "[7.1.1, )",
+        "resolved": "7.1.1",
+        "contentHash": "YyuyW1KaCotSTuEBMt5NTXecuKwX2kU0FmaJ+X39QdQvYGAlOv2Yfp8Vo2vVihw6+3EEcpbDKgfiaoJ3EyI8Fg==",
+        "dependencies": {
+          "Duende.IdentityModel": "8.1.0"
         }
       },
       "Howler.Blazor": {

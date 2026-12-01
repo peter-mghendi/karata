@@ -10,7 +10,7 @@ public static class Configuration
     {
         ["Development"] = new(
             Id: "karata-desktop",
-            Authority: "http://localhost:18080/realms/karata",
+            Authority: "https://localhost:18080/realms/karata",
             Audiences: ["karata-cards", "karata-platform"]
         ),
         ["Production"] = new(

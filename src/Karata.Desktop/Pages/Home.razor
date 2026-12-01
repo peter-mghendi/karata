@@ -1,9 +1,11 @@
 @page "/"
 
 @using Karata.Kit.Platform.Models
+@using Karata.Surface.Security
 
 @inject Kit.Platform.Client Platform
 @inject NavigationManager Navigator
+@inject AuthenticationHelper Authenticator
 
 <PageTitle>Karata</PageTitle>
 
@@ -20,7 +22,7 @@
 
             <MudStack Row Spacing="2" Wrap="Wrap.Wrap">
                 <MudButton Variant="Variant.Filled" Color="Color.Primary"
-                           StartIcon="@Icons.Material.Rounded.Login">
+                           StartIcon="@Icons.Material.Rounded.Login" OnClick="SignIn">
                     Sign in to play
                 </MudButton>
                 <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Rounded.MenuBook"
@@ -34,7 +36,7 @@
             <MudItem xs="12" sm="6" Class="d-flex">
                 <GameTile Title="Cards" Icon="@Icons.Material.Rounded.Style" Color="Color.Primary"
                           Description="Karata, the Kenyan street card game. Play live with up to four players.">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" FullWidth>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" FullWidth OnClick="SignIn">
                         Sign in to play
                     </MudButton>
                 </GameTile>
@@ -43,7 +45,7 @@
             <MudItem xs="12" sm="6" Class="d-flex">
                 <GameTile Title="Trivia" Icon="@Icons.Material.Rounded.Lightbulb" Color="Color.Info"
                           Description="Pick a topic, challenge a friend, and race through seven timed questions. The last one is worth double.">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" FullWidth>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" FullWidth OnClick="SignIn">
                         Sign in to play
                     </MudButton>
                 </GameTile>
@@ -83,4 +85,6 @@
             _refreshing = false;
         }
     }
+
+    private Task SignIn() => Authenticator.LoginAsync();
 }

@@ -13,6 +13,7 @@
     <PackageVersion Include="CmdScale.EntityFrameworkCore.TimescaleDB.Design" Version="10.6.0" />
     <PackageVersion Include="CodeBeam.MudBlazor.Extensions" Version="9.14.0" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+    <PackageVersion Include="Duende.IdentityModel.OidcClient" Version="7.1.1" />
     <PackageVersion Include="Howler.Blazor" Version="0.10.0" />
     <PackageVersion Include="Humanizer" Version="3.0.10" />
     <PackageVersion Include="Keycloak.AuthServices.Authentication" Version="3.0.0" />

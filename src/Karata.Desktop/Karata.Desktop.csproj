@@ -25,6 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Duende.IdentityModel.OidcClient" />
     <PackageReference Include="Photino.Blazor" />
   </ItemGroup>
   
