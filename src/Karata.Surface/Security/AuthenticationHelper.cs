@@ -2,7 +2,7 @@ namespace Karata.Surface.Security;
 
 /// <summary>
 /// Signing in, registering, signing out, and opening the account page. Each app supplies its own:
-/// Web and Operations through the browser (<see cref="BrowserAuthenticationHelper"/>), Desktop through the system browser.
+/// Web and Operations through the browser (<see cref="WebAssembly.Security.BrowserAuthenticationHelper"/>), Desktop through the system browser.
 /// </summary>
 public abstract class AuthenticationHelper
 {

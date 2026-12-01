@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Karata.Surface.Security;
+namespace Karata.Surface.WebAssembly.Security;
 
 public static class TokenProvider
 {

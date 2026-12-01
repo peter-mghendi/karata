@@ -1,6 +1,7 @@
 using Karata.Kit;
 using Karata.Surface;
-using Karata.Surface.Security;
+using Karata.Surface.WebAssembly;
+using Karata.Surface.WebAssembly.Security;
 using Karata.Web;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;

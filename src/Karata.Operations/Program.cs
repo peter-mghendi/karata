@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Karata.Operations;
 using Karata.Surface;
-using Karata.Surface.Security;
+using Karata.Surface.WebAssembly;
+using Karata.Surface.WebAssembly.Security;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");

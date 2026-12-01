@@ -1,9 +1,10 @@
 using System.Security.Claims;
 using System.Text.Json;
+using Karata.Surface.Security;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication.Internal;
 
-namespace Karata.Surface.Security;
+namespace Karata.Surface.WebAssembly.Security;
 
 public class KeycloakClaimsPrincipalFactory(IAccessTokenProviderAccessor accessor)
     : AccountClaimsPrincipalFactory<RemoteUserAccount>(accessor)

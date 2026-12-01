@@ -1,8 +1,9 @@
 using Karata.Kit.Security;
 using Microsoft.AspNetCore.Components;
+using Karata.Surface.Security;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
-namespace Karata.Surface.Security;
+namespace Karata.Surface.WebAssembly.Security;
 
 file static class Route
 {
