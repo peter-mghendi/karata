@@ -1,0 +1,38 @@
+@inject NavigationManager Navigator
+
+<MudContainer MaxWidth="MaxWidth.Small"
+              Class="@(FullScreen ? "d-flex align-center justify-center pa-6" : "mt-16")"
+              Style="@(FullScreen ? "min-height: 100vh;" : null)">
+    <MudStack AlignItems="AlignItems.Center" Spacing="2">
+        <MudIcon Icon="@Icons.Material.Rounded.SearchOff"
+                 Color="Color.Primary"
+                 Style="font-size: 5rem;" />
+
+        <MudText Typo="Typo.h1" Color="Color.Primary" Align="Align.Center">404</MudText>
+        <MudText Typo="Typo.h5" Align="Align.Center">Page not found</MudText>
+
+        <MudText Color="Color.Secondary" Align="Align.Center">
+            Sorry, the content you are looking for does not exist or has moved.
+        </MudText>
+
+        <MudText Typo="Typo.caption" Color="Color.Secondary" Align="Align.Center" Class="mb-4">
+            @_path
+        </MudText>
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Rounded.Home"
+                   Href="/">
+            Go to Home
+        </MudButton>
+    </MudStack>
+</MudContainer>
+
+@code {
+    [Parameter] public bool FullScreen { get; set; }
+
+    private string _path = "";
+
+    protected override void OnInitialized() =>
+        _path = "/" + Navigator.ToBaseRelativePath(Navigator.Uri);
+}
