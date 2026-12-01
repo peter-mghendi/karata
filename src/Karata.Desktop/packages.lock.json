@@ -774,7 +774,18 @@
           "Microsoft.AspNetCore.Components.WebAssembly.Authentication": "[11.0.0, )",
           "MudBlazor": "[9.14.0, )",
           "QRCoder": "[1.9.0, )",
-          "TextCopy": "[6.2.1, )"
+          "TextCopy": "[6.2.1, )",
+          "blazor-dom-confetti": "[0.0.0.5, )"
+        }
+      },
+      "blazor-dom-confetti": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0.5, )",
+        "resolved": "0.0.0.5",
+        "contentHash": "QP76wa5cwnj2fBfMwm61aq/U4Yz2HTOIeW1Z1E1vOVvmRJTU2XYBQ3oWlsq3gdW0gyIyKVVikNR8TZswwfBclQ==",
+        "dependencies": {
+          "Microsoft.AspNetCore.Components": "5.0.3",
+          "Microsoft.AspNetCore.Components.Web": "5.0.3"
         }
       },
       "Blazored.LocalStorage": {

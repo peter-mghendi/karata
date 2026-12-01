@@ -5,6 +5,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="blazor-dom-confetti" />
         <PackageReference Include="Blazored.LocalStorage"/>
         <PackageReference Include="CodeBeam.MudBlazor.Extensions" />
         <PackageReference Include="Howler.Blazor" />

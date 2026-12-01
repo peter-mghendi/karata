@@ -1678,7 +1678,8 @@
           "Microsoft.AspNetCore.Components.WebAssembly.Authentication": "[11.0.0, )",
           "MudBlazor": "[9.14.0, )",
           "QRCoder": "[1.9.0, )",
-          "TextCopy": "[6.2.1, )"
+          "TextCopy": "[6.2.1, )",
+          "blazor-dom-confetti": "[0.0.0.5, )"
         }
       },
       "karata.web": {
@@ -1688,8 +1689,7 @@
           "Karata.Surface": "[1.0.0, )",
           "Microsoft.AspNetCore.Components.WebAssembly": "[11.0.0, )",
           "Microsoft.Extensions.Http": "[11.0.0, )",
-          "Microsoft.Extensions.Logging.Console": "[11.0.0, )",
-          "blazor-dom-confetti": "[0.0.0.5, )"
+          "Microsoft.Extensions.Logging.Console": "[11.0.0, )"
         }
       },
       "blazor-dom-confetti": {
