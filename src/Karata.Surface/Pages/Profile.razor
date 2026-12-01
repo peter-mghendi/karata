@@ -112,6 +112,8 @@
         ? "Nothing here yet. Play a game and it will show up here."
         : $"No recent activity from {_user!.Username}.";
 
+    protected override void OnInitialized() => Authenticator.AuthenticationStateChanged += OnAuthStateChanged;
+
     // OnInitialized would only run once. Following a link from one profile to another reuses this component.
     protected override async Task OnParametersSetAsync()
     {
@@ -127,13 +129,8 @@
 
         try
         {
-            Authenticator.AuthenticationStateChanged += OnAuthStateChanged;
-
             var auth = await Authenticator.GetAuthenticationStateAsync();
-            if (auth.User.Identity is { IsAuthenticated: true } identity)
-            {
-                _me = identity.Name;
-            }
+            _me = auth.User.Identity is { IsAuthenticated: true } identity ? identity.Name : null;
 
             _user = await Platform.Profiles.GetAsync(Username);
         }
@@ -181,7 +178,11 @@
         }
     }
 
-    private void OnAuthStateChanged(Task<AuthenticationState> _) => InvokeAsync(StateHasChanged);
+    private void OnAuthStateChanged(Task<AuthenticationState> _) => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
 
     public void Dispose() => Authenticator.AuthenticationStateChanged -= OnAuthStateChanged;
 }
