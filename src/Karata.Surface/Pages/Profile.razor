@@ -3,7 +3,6 @@
 @using Karata.Kit.Platform
 @using Karata.Kit.Platform.Models
 @using Karata.Surface.Security
-@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 
 @implements IDisposable
 
@@ -72,7 +71,7 @@
                     @if (IsMe)
                     {
                         <MudButton Variant="Variant.Outlined" Size="Size.Small"
-                                   StartIcon="@Icons.Material.Rounded.Edit" Href="@Auth.Profile()">
+                                   StartIcon="@Icons.Material.Rounded.Edit" OnClick="@(() => Auth.OpenAccountAsync())">
                             Edit profile
                         </MudButton>
                     }
@@ -112,6 +111,8 @@
         ? "Nothing here yet. Play a game and it will show up here."
         : $"No recent activity from {_user!.Username}.";
 
+    protected override void OnInitialized() => Authenticator.AuthenticationStateChanged += OnAuthStateChanged;
+
     // OnInitialized would only run once. Following a link from one profile to another reuses this component.
     protected override async Task OnParametersSetAsync()
     {
@@ -127,20 +128,10 @@
 
         try
         {
-            Authenticator.AuthenticationStateChanged += OnAuthStateChanged;
-
             var auth = await Authenticator.GetAuthenticationStateAsync();
-            if (auth.User.Identity is { IsAuthenticated: true } identity)
-            {
-                _me = identity.Name;
-            }
+            _me = auth.User.Identity is { IsAuthenticated: true } identity ? identity.Name : null;
 
             _user = await Platform.Profiles.GetAsync(Username);
-        }
-        catch (AccessTokenNotAvailableException ex)
-        {
-            ex.Redirect();
-            return;
         }
         catch (Exception)
         {
@@ -167,10 +158,6 @@
             ];
             _activityFailed = false;
         }
-        catch (AccessTokenNotAvailableException ex)
-        {
-            ex.Redirect();
-        }
         catch (Exception)
         {
             _activityFailed = true;
@@ -181,7 +168,11 @@
         }
     }
 
-    private void OnAuthStateChanged(Task<AuthenticationState> _) => InvokeAsync(StateHasChanged);
+    private void OnAuthStateChanged(Task<AuthenticationState> _) => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
 
     public void Dispose() => Authenticator.AuthenticationStateChanged -= OnAuthStateChanged;
 }

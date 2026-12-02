@@ -1,0 +1,7 @@
+<MudIconButton Icon="@SurfaceTheme.ToggleIcon(Providers.Dark)" Color="@Color" OnClick="@Providers.ToggleDark"/>
+
+@code {
+    [CascadingParameter] public SurfaceProviders Providers { get; set; } = null!;
+
+    [Parameter] public Color Color { get; set; } = Color.Default;
+}

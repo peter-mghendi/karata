@@ -1,12 +1,12 @@
 @page "/"
 
 @using Karata.Kit.Platform.Models
-@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@using Karata.Surface.Security
 
 @attribute [AllowAnonymous]
 
 @inject Kit.Platform.Client Platform
-@inject NavigationManager Navigator
+@inject AuthenticationHelper Authenticator
 
 <PageTitle>Karata</PageTitle>
 
@@ -117,5 +117,5 @@
         }
     }
 
-    private void SignIn() => Navigator.NavigateToLogin("authentication/login");
+    private Task SignIn() => Authenticator.LoginAsync();
 }

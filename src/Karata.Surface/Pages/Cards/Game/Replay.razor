@@ -68,7 +68,8 @@
 
     private HandData CurrentHand => Mine ?? _room!.State.Game.Hands[0];
 
-    private void OnStoreChanged<T>(T data) where T : class => StateHasChanged();
+    // Hub events arrive on background threads in Desktop, so rendering and navigating go through InvokeAsync.
+    private void OnStoreChanged<T>(T data) where T : class => InvokeAsync(StateHasChanged);
 
     protected override async Task OnInitializedAsync()
     {
@@ -111,7 +112,7 @@
                 .DisposeWith(_subscriptions);
 
             _session.Events.BindRoomState(_room).DisposeWith(_subscriptions);
-            StateHasChanged();
+            InvokeAsync(StateHasChanged);
         }).DisposeWith(_subscriptions);
 
         _session.Events.EndGame
@@ -143,8 +144,11 @@
                     _turn.Dispose();
                     _session.Dispose();
 
-                    StateHasChanged();
-                    Navigator.NavigateTo(uri);
+                    InvokeAsync(() =>
+                    {
+                        StateHasChanged();
+                        Navigator.NavigateTo(uri);
+                    });
                 }
             )
             .DisposeWith(_subscriptions);

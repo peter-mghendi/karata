@@ -1,9 +1,10 @@
 using System.Security.Claims;
 using System.Text.Json;
+using Karata.Surface.Security;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication.Internal;
 
-namespace Karata.Surface.Security;
+namespace Karata.Surface.WebAssembly.Security;
 
 public class KeycloakClaimsPrincipalFactory(IAccessTokenProviderAccessor accessor)
     : AccountClaimsPrincipalFactory<RemoteUserAccount>(accessor)
@@ -21,26 +22,7 @@ public class KeycloakClaimsPrincipalFactory(IAccessTokenProviderAccessor accesso
         if (!account.AdditionalProperties.TryGetValue("realm_access", out var json) || json is not JsonElement element)
             return user;
 
-        identity.AddRolesFromElement(element);
+        identity.AddRealmRoles(element);
         return user;
-    }
-}
-
-file static class RoleMapper
-{
-    extension(ClaimsIdentity identity)
-    {
-        public void AddRolesFromElement(JsonElement parentElement)
-        {
-            if (!parentElement.TryGetProperty("roles", out var roles) ||
-                roles.ValueKind is not JsonValueKind.Array) return;
-
-            var claims = from role in roles.EnumerateArray()
-                let value = role.GetString()
-                where value is [_, ..] && !identity.HasClaim(identity.RoleClaimType, value)
-                select new Claim(identity.RoleClaimType, value);
-
-            identity.AddClaims(claims);
-        }
     }
 }

@@ -25,15 +25,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Duende.IdentityModel.OidcClient" />
     <PackageReference Include="Photino.Blazor" />
   </ItemGroup>
   
   <ItemGroup>
     <ProjectReference Include="..\Karata.Surface\Karata.Surface.csproj" />
-  </ItemGroup>
-  
-  <ItemGroup>
-    <AdditionalFiles Include="Pages\Cards\Rules.razor" />
   </ItemGroup>
 
 </Project>

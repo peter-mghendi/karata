@@ -1,0 +1,24 @@
+@using System.Reflection
+
+<CascadingAuthenticationState>
+    <Router AppAssembly="@AppAssembly" AdditionalAssemblies="@AdditionalAssemblies" NotFoundPage="@NotFoundPage">
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@DefaultLayout">
+                <Authorizing>
+                    <CenteredProgress/>
+                </Authorizing>
+                <NotAuthorized>
+                    <AccessFailed State="@context" />
+                </NotAuthorized>
+            </AuthorizeRouteView>
+            <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        </Found>
+    </Router>
+</CascadingAuthenticationState>
+
+@code {
+    [Parameter, EditorRequired] public Assembly AppAssembly { get; set; } = null!;
+    [Parameter] public IEnumerable<Assembly>? AdditionalAssemblies { get; set; }
+    [Parameter, EditorRequired] public Type DefaultLayout { get; set; } = null!;
+    [Parameter, EditorRequired] public Type NotFoundPage { get; set; } = null!;
+}

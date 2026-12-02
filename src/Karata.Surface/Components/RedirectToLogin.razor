@@ -1,8 +1,11 @@
+@using Karata.Surface.Security
+
+@inject AuthenticationHelper Authenticator
 @inject NavigationManager Navigation
 
 @code {
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        Navigation.NavigateTo($"authentication/login?returnUrl={Uri.EscapeDataString(Navigation.Uri)}");
+        await Authenticator.LoginAsync(Navigation.Uri);
     }
 }

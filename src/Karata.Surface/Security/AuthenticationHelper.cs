@@ -1,57 +1,18 @@
-using Karata.Kit.Security;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
-
 namespace Karata.Surface.Security;
 
-file static class Route
+/// <summary>
+/// Signing in, registering, signing out, and opening the account page. Each app supplies its own:
+/// Web and Operations through the browser (<see cref="WebAssembly.Security.BrowserAuthenticationHelper"/>), Desktop through the system browser.
+/// </summary>
+public abstract class AuthenticationHelper
 {
-    public const string Login = "authentication/login";
-    public const string Logout = "authentication/logout";
-    public const string Root = "/";
-}
+    /// <param name="returnTo">Where to come back to, for apps that navigate away to sign in.</param>
+    public abstract Task LoginAsync(string? returnTo = null);
 
-public sealed class AuthenticationHelper(ClientConfiguration client, NavigationManager navigator)
-{
-    private string CurrentPath => navigator.ToAbsoluteUri(navigator.Uri).GetLeftPart(UriPartial.Path);
+    public abstract Task RegisterAsync(string? returnTo = null);
 
-    public void Login(string? returnTo = null)
-    {
-        var options = new InteractiveRequestOptions
-        {
-            Interaction = InteractionType.SignIn,
-            ReturnUrl = returnTo ?? CurrentPath
-        };
+    public abstract Task LogoutAsync(string? returnTo = null);
 
-        navigator.NavigateToLogin(Route.Login, options);
-    }
-
-    public void Logout(string? returnTo = null) => navigator.NavigateToLogout(Route.Logout, returnTo ?? Route.Root);
-
-    public void Register(string? returnTo = null)
-    {
-        var options = new InteractiveRequestOptions
-        {
-            Interaction = InteractionType.SignIn,
-            ReturnUrl = returnTo ?? CurrentPath
-        };
-
-        options.TryAddAdditionalParameter("prompt", "create");
-        navigator.NavigateToLogin(Route.Login, options);
-    }
-
-    public string Profile(string? returnTo = null)
-    {
-        var parameters = new Dictionary<string, string>
-        {
-            { "referrer", client.Id },
-            { "referrer_uri", returnTo ?? CurrentPath },
-        };
-
-        var builder = new UriBuilder(client.Authority.TrimEnd('/'));
-        builder.Path += "/account";
-        builder.Query = string.Join('&', parameters.Select(pair => $"{pair.Key}={pair.Value}"));
-
-        return builder.ToString();
-    }
+    /// <summary>Opens Keycloak's account page, where users edit their profile.</summary>
+    public abstract Task OpenAccountAsync(string? returnTo = null);
 }

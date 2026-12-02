@@ -9,6 +9,7 @@
 @using Karata.Kit.Cards.Connection
 @using Karata.Kit.Cards.Models
 @using Karata.Kit.Cards.State
+@using Karata.Kit.Configuration
 @using Karata.Pebble.Interceptors
 @using Microsoft.Extensions.Options
 @using TextCopy
@@ -90,7 +91,7 @@
                         {
                             <GameLobby Room="_room.State"
                                        Me="CurrentHand"
-                                       Link="@Navigator.Uri"
+                                       Link="@Link"
                                        IsAdministrator="IsAdministrator"
                                        CanInviteBot="CanInviteBot"
                                        OnStart="StartGame"
@@ -211,6 +212,9 @@
 
     [Inject] public required IClipboard Clipboard { get; set; }
 
+    [Inject(Key = nameof(Web))]
+    public required HostConfiguration Web { get; set; }
+
     private bool _learner;
     private bool _table;
     private bool _busy;
@@ -226,6 +230,8 @@
     
     private bool CanInviteBot => _room!.State.Game.Hands.Count(h => h.Status is Active) < 4 && !BotPresent;
 
+    private string Link => $"{Web.Host}/cards/game/{Id}/play";
+
     private HandData CurrentHand => _room!.State.Game.Hands.Single(h => h.Username == _username);
     private bool IsAdministrator => CurrentHand.Player.Id == _room?.State.Administrator.Id;
     
@@ -233,7 +239,8 @@
                              && game.Hands.Count > game.CurrentTurn
                              && game.CurrentHand.Username == _username;
 
-    private void OnStoreChanged<T>(T data) where T : class => StateHasChanged();
+    // Hub events arrive on background threads in Desktop, so rendering and navigating go through InvokeAsync.
+    private void OnStoreChanged<T>(T data) where T : class => InvokeAsync(StateHasChanged);
 
     protected override async Task OnInitializedAsync()
     {
@@ -296,14 +303,14 @@
 
             previousRoom?.Dispose();
             previousTurn.Dispose();
-            StateHasChanged();
+            InvokeAsync(StateHasChanged);
         }).DisposeWith(_subscriptions);
 
         _session.Events.EndGame
             .Subscribe(_ =>
             {
                 _session.Dispose();
-                Navigator.NavigateTo($"/cards/game/{_room!.State.Id}/results");
+                InvokeAsync(() => Navigator.NavigateTo($"/cards/game/{_room!.State.Id}/results"));
             })
             .DisposeWith(_subscriptions);
 
@@ -316,10 +323,12 @@
                     _session.Dispose();
                     _room!.Dispose();
                     _turn.Dispose();
-                    
-                    StateHasChanged();
-                    
-                    Navigator.NavigateTo(uri);
+
+                    InvokeAsync(() =>
+                    {
+                        StateHasChanged();
+                        Navigator.NavigateTo(uri);
+                    });
                 }
             )
             .DisposeWith(_subscriptions);
@@ -427,7 +436,7 @@
 
     private async Task CopyRoomLink()
     {
-        await Clipboard.SetTextAsync(Navigator.Uri);
+        await Clipboard.SetTextAsync(Link);
         Snackbar.Add("Copied to clipboard.", Severity.Info, c => c.SnackbarVariant = Variant.Text);
     }
 

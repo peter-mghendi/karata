@@ -4,7 +4,6 @@
 @using Karata.Kit.Platform.Models
 @using Karata.Kit.Trivia
 @using Karata.Kit.Trivia.Models
-@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 
 @attribute [Authorize]
 
@@ -240,45 +239,38 @@
 
     protected override async Task OnInitializedAsync()
     {
-        try
+        Authenticator.AuthenticationStateChanged += OnAuthStateChanged;
+
+        var auth = await Authenticator.GetAuthenticationStateAsync();
+        if (auth.User.Identity is { IsAuthenticated: true } identity)
         {
-            Authenticator.AuthenticationStateChanged += OnAuthStateChanged;
-
-            var auth = await Authenticator.GetAuthenticationStateAsync();
-            if (auth.User.Identity is { IsAuthenticated: true } identity)
-            {
-                _username = identity.Name!;
-            }
-
-            var game = await QuizWars.Games.FetchAsync(Identifier);
-            var rounds = await QuizWars.Rounds.GetRounds(Identifier);
-
-            Rounds = [.. rounds.OrderBy(round => round.Index)];
-            Me = game.Players.SingleOrDefault(player => player.Username == _username);
-
-            var standings = game.Players.Select(Summarise).ToList();
-            Complete = Rounds.Count > 0 && standings.All(standing => standing.Answered >= Rounds.Count);
-
-            var top = standings.Select(standing => standing.Points).DefaultIfEmpty(0).Max();
-            Standings = [.. standings.Select(standing => standing with { IsLeader = Complete && standing.Points == top })];
-
-            Series = [.. game.Players.Select(PlayerSeries)];
-            Labels = [.. Enumerable.Range(0, Rounds.Count + 1).Select(i => i.ToString())];
-
-            var max = Series.SelectMany(series => series.Data).DefaultIfEmpty(0).Max();
-            ChartOptions = new LineChartOptions
-            {
-                YAxisTicks = Math.Max(10, (int)(Math.Ceiling(max / 60d) * 10)),
-                MaxNumYAxisTicks = 8
-            };
-
-            _celebrate = Complete && MyStanding is { IsLeader: true } && Standings.Count(s => s.IsLeader) == 1;
-            Game = game;
+            _username = identity.Name!;
         }
-        catch (AccessTokenNotAvailableException ex)
+
+        var game = await QuizWars.Games.FetchAsync(Identifier);
+        var rounds = await QuizWars.Rounds.GetRounds(Identifier);
+
+        Rounds = [.. rounds.OrderBy(round => round.Index)];
+        Me = game.Players.SingleOrDefault(player => player.Username == _username);
+
+        var standings = game.Players.Select(Summarise).ToList();
+        Complete = Rounds.Count > 0 && standings.All(standing => standing.Answered >= Rounds.Count);
+
+        var top = standings.Select(standing => standing.Points).DefaultIfEmpty(0).Max();
+        Standings = [.. standings.Select(standing => standing with { IsLeader = Complete && standing.Points == top })];
+
+        Series = [.. game.Players.Select(PlayerSeries)];
+        Labels = [.. Enumerable.Range(0, Rounds.Count + 1).Select(i => i.ToString())];
+
+        var max = Series.SelectMany(series => series.Data).DefaultIfEmpty(0).Max();
+        ChartOptions = new LineChartOptions
         {
-            ex.Redirect();
-        }
+            YAxisTicks = Math.Max(10, (int)(Math.Ceiling(max / 60d) * 10)),
+            MaxNumYAxisTicks = 8
+        };
+
+        _celebrate = Complete && MyStanding is { IsLeader: true } && Standings.Count(s => s.IsLeader) == 1;
+        Game = game;
     }
 
     protected override void OnAfterRender(bool firstRender)

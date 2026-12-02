@@ -16,7 +16,7 @@ None of the sources I consulted could agree on a canonical set of rules (nor sho
 
 ## Aces
 
-![Ace of Spades](../Karata.Web/wwwroot/img/cards/AceSpades.svg)
+![Ace of Spades](../Karata.Surface/wwwroot/img/cards/AceSpades.svg)
 
 - Ace of Spades equals two regular Aces.
 - One Ace can be used to request a suit.
@@ -28,9 +28,9 @@ None of the sources I consulted could agree on a canonical set of rules (nor sho
 
 ## "Bombs" - Twos, Threes and Jokers
 
-![Two of Spades](../Karata.Web/wwwroot/img/cards/TwoSpades.svg)
-![Three of Spades](../Karata.Web/wwwroot/img/cards/ThreeSpades.svg)
-![Black Joker](../Karata.Web/wwwroot/img/cards/BlackJoker.svg)
+![Two of Spades](../Karata.Surface/wwwroot/img/cards/TwoSpades.svg)
+![Three of Spades](../Karata.Surface/wwwroot/img/cards/ThreeSpades.svg)
+![Black Joker](../Karata.Surface/wwwroot/img/cards/BlackJoker.svg)
 
 - Two, three and joker cards cause the next player to pick two, three or five cards respectively.
 - Two and three cards can be countered by jokers or "bomb" cards of the same face or suit.
@@ -43,7 +43,7 @@ None of the sources I consulted could agree on a canonical set of rules (nor sho
 
 ## "Jumps" - Jacks
 
-![Jack of Hearts](../Karata.Web/wwwroot/img/cards/JackHearts.svg)
+![Jack of Hearts](../Karata.Surface/wwwroot/img/cards/JackHearts.svg)
 
 - A Jack played will "jump" the next player (two Jacks played in succession will jump two players, etc.).
 - A Jack must be played on top of a card of the same face (Jack) or suit.
@@ -51,8 +51,8 @@ None of the sources I consulted could agree on a canonical set of rules (nor sho
 
 ## "Questions" - Queens and Eights
 
-![Queen of Hearts](../Karata.Web/wwwroot/img/cards/QueenHearts.svg)
-![Eight of Hearts](../Karata.Web/wwwroot/img/cards/EightHearts.svg)
+![Queen of Hearts](../Karata.Surface/wwwroot/img/cards/QueenHearts.svg)
+![Eight of Hearts](../Karata.Surface/wwwroot/img/cards/EightHearts.svg)
 
 - Queen and Eight cards are "Question" cards which require an "Answer".
 - A Queen or Eight must be played on top of a card of the same face or suit.
@@ -61,7 +61,7 @@ None of the sources I consulted could agree on a canonical set of rules (nor sho
 
 ## "Kickbacks" - Kings
 
-![King of Hearts](../Karata.Web/wwwroot/img/cards/KingHearts.svg)
+![King of Hearts](../Karata.Surface/wwwroot/img/cards/KingHearts.svg)
 
 - A King will cause the direction of the game to reverse.
 - A King must be played on top of a card of the same face (King) or suit.

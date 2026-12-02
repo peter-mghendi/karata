@@ -1,0 +1,35 @@
+@inject SurfaceTheme Theme
+
+<MudThemeProvider @ref="_themer" Theme="SurfaceTheme.Default" IsDarkMode="Dark"/>
+<MudPopoverProvider/>
+<MudDialogProvider/>
+<MudSnackbarProvider/>
+
+@* Not fixed, so ThemeToggle re-renders whenever dark mode changes. *@
+<CascadingValue Value="this">
+    @ChildContent
+</CascadingValue>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    public bool Dark { get; private set; }
+
+    private MudThemeProvider _themer = null!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            Dark = await Theme.GetDark(_themer);
+            StateHasChanged();
+        }
+    }
+
+    public async Task ToggleDark()
+    {
+        Dark = !Dark;
+        await Theme.SetDark(Dark);
+        StateHasChanged();
+    }
+}
