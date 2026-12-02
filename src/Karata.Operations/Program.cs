@@ -10,22 +10,22 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-builder.Services.AddKeyedSingleton(nameof(Configuration.Web), Configuration.Web[builder.HostEnvironment.Environment]);
+builder.Services.AddKeyedSingleton(nameof(Hosts.Web), Hosts.Web[builder.HostEnvironment.Environment]);
 builder.Services
     .AddKarataOidc(Configuration.Client[builder.HostEnvironment.Environment])
     .AddKarataCards((cards, services) =>
     {
-        cards.Host = new Uri(Configuration.Cards[builder.HostEnvironment.Environment].Host);
+        cards.Host = new Uri(Hosts.Cards[builder.HostEnvironment.Environment].Host);
         cards.TokenProvider = async () => await TokenProvider.ProvideAsync(services);
     })
     .AddKarataPlatform((platform, services) =>
     {
-        platform.Host = new Uri(Configuration.Platform[builder.HostEnvironment.Environment].Host);
+        platform.Host = new Uri(Hosts.Platform[builder.HostEnvironment.Environment].Host);
         platform.TokenProvider = async () => await TokenProvider.ProvideAsync(services);
     })
     .AddKarataTrivia((trivia, services) =>
     {
-        trivia.Host = new Uri(Configuration.Trivia[builder.HostEnvironment.Environment].Host);
+        trivia.Host = new Uri(Hosts.Trivia[builder.HostEnvironment.Environment].Host);
         trivia.TokenProvider = async () => await TokenProvider.ProvideAsync(services);
     })
     .AddKarataSurface();

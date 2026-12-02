@@ -24,27 +24,27 @@ class Program
         builder.Services
             .AddAuthorizationCore()
             .AddSingleton(client)
-            .AddKeyedSingleton(nameof(Configuration.Web), Configuration.Web[environment])
+            .AddKeyedSingleton(nameof(Hosts.Web), Hosts.Web[environment])
             .AddSingleton<DesktopIdentity>()
             .AddScoped<AuthenticationStateProvider, DesktopAuthenticationStateProvider>()
             .AddScoped<AuthenticationHelper, DesktopAuthenticationHelper>()
             .AddKarataCards((cards, services) =>
             {
-                cards.Host = new Uri(Configuration.Cards[environment].Host);
+                cards.Host = new Uri(Hosts.Cards[environment].Host);
                 cards.TokenProvider = () => services.GetRequiredService<DesktopIdentity>().GetAccessTokenAsync();
             })
             .AddKarataPlatform((platform, services) =>
             {
-                platform.Host = new Uri(Configuration.Platform[environment].Host);
+                platform.Host = new Uri(Hosts.Platform[environment].Host);
                 platform.TokenProvider = () => services.GetRequiredService<DesktopIdentity>().GetAccessTokenAsync();
             })
             .AddKarataTrivia((trivia, services) =>
             {
-                trivia.Host = new Uri(Configuration.Trivia[environment].Host);
+                trivia.Host = new Uri(Hosts.Trivia[environment].Host);
                 trivia.TokenProvider = () => services.GetRequiredService<DesktopIdentity>().GetAccessTokenAsync();
             })
             .AddKarataSurface()
-            .AddKarataBotInterface(new Uri(Configuration.Bot[environment].Host));
+            .AddKarataBotInterface(new Uri(Hosts.Bot[environment].Host));
 
         var app = builder.Build();
         app.MainWindow
