@@ -189,7 +189,7 @@ jobs:
       - name: Publish binaries
         run: |
           dotnet publish --configuration Release --runtime ${{ matrix.runtime }} --output publish/${{ matrix.runtime }} src/Karata.Desktop/Karata.Desktop.csproj
-          tar -czf karata-desktop-${{ matrix.runtime }}.tar.gz publish/${{ matrix.runtime }}/karata-desktop
+          tar -czf karata-desktop-${{ matrix.runtime }}.tar.gz publish/${{ matrix.runtime }}
 
       - name: Attach assets to release
         uses: softprops/action-gh-release@v2
