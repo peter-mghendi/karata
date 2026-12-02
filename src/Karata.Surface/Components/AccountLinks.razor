@@ -5,7 +5,7 @@
 
 <AuthorizeView>
     <Authorized>
-        <MudLink OnClick="@(() => Navigator.NavigateTo($"users/{context.User.Identity!.Name!}"))"
+        <MudLink OnClick="@(() => Navigator.NavigateTo($"{ProfileHost}/users/{context.User.Identity!.Name!}"))"
                  Typo="Typo.body2" Class="me-4">
             hi, @context.User.Identity!.Name!
         </MudLink>
@@ -24,3 +24,8 @@
         </MudLink>
     </NotAuthorized>
 </AuthorizeView>
+
+@code {
+    // Where the profile page lives, for apps that don't route it. Unset, profiles open in this app.
+    [Parameter] public string? ProfileHost { get; set; }
+}

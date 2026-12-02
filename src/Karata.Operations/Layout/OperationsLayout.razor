@@ -1,3 +1,5 @@
+@using Karata.Kit.Configuration
+
 @inherits LayoutComponentBase
 
 <SurfaceProviders>
@@ -8,7 +10,7 @@
                     <MudIconButton Icon="@Icons.Material.Rounded.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@ToggleDrawer"/>
                     <MudLink Href="/" Typo="Typo.h6" Class="me-2" Underline="Underline.None">operations</MudLink>
                     <MudSpacer/>
-                    <AccountLinks/>
+                    <AccountLinks ProfileHost="@Web.Host"/>
                     <ThemeToggle Color="Color.Inherit"/>
                 </MudAppBar>
 
@@ -31,6 +33,9 @@
 </SurfaceProviders>
 
 @code {
+    [Inject(Key = nameof(Web))]
+    public required HostConfiguration Web { get; set; }
+
     private bool _open = true;
 
     private void ToggleDrawer()
