@@ -1,0 +1,142 @@
+# A sample for hosting the Karata servers yourself, from their published images.
+# See "Running with Docker Compose" in README.md for the .env it needs and what to put in front of it.
+
+name: karata
+
+# Every server checks tokens against the same Keycloak realm.
+x-keycloak: &keycloak
+  Keycloak__realm: karata
+  Keycloak__auth-server-url: ${KARATA_ID_URL:?Set KARATA_ID_URL in .env}
+  Keycloak__ssl-required: external
+  Keycloak__verify-token-audience: "true"
+  Keycloak__confidential-port: "0"
+
+services:
+  postgres:
+    # TimescaleDB, because Karata.Platform's activity table needs it.
+    image: timescale/timescaledb-ha:pg18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      # The servers create their own databases on startup, but Keycloak needs its database to exist.
+      POSTGRES_DB: keycloak
+    volumes:
+      - postgres:/home/postgres/pgdata
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d keycloak" ]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    command: start --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?Set KEYCLOAK_ADMIN_USERNAME in .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env}
+      # Served over HTTP behind a reverse proxy that terminates TLS and sends X-Forwarded-* headers.
+      KC_HOSTNAME: ${KARATA_ID_URL}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+    volumes:
+      - ./src/Karata.AppHost/configuration/keycloak/karata.json:/opt/keycloak/data/import/karata.json:ro
+    ports:
+      - 127.0.0.1:8080:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  platform:
+    image: ghcr.io/peter-mghendi/karata-platform:latest
+    environment:
+      <<: *keycloak
+      Keycloak__resource: karata-platform
+      Keycloak__credentials__secret: ${KARATA_PLATFORM_SECRET:?Set KARATA_PLATFORM_SECRET in .env}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/platform_db
+    ports:
+      - 127.0.0.1:8081:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  cards:
+    image: ghcr.io/peter-mghendi/karata-cards:latest
+    environment:
+      <<: *keycloak
+      Keycloak__resource: karata-cards
+      Keycloak__credentials__secret: ${KARATA_CARDS_SECRET:?Set KARATA_CARDS_SECRET in .env}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cards_db
+      PLATFORM_URL: http://platform:8080
+      KARATA_ID_AUTHORITY: ${KARATA_ID_URL}/realms/karata
+      KARATA_ID_AUDIENCE: karata-platform
+      KARATA_ID_CLIENT_ID: karata-cards
+      KARATA_ID_CLIENT_SECRET: ${KARATA_CARDS_SECRET}
+    ports:
+      - 127.0.0.1:8082:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+      platform:
+        condition: service_started
+    restart: unless-stopped
+
+  trivia:
+    image: ghcr.io/peter-mghendi/karata-trivia:latest
+    environment:
+      <<: *keycloak
+      Keycloak__resource: karata-trivia
+      Keycloak__credentials__secret: ${KARATA_TRIVIA_SECRET:?Set KARATA_TRIVIA_SECRET in .env}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/trivia_db
+      PLATFORM_URL: http://platform:8080
+      KARATA_ID_AUTHORITY: ${KARATA_ID_URL}/realms/karata
+      KARATA_ID_AUDIENCE: karata-platform
+      KARATA_ID_CLIENT_ID: karata-trivia
+      KARATA_ID_CLIENT_SECRET: ${KARATA_TRIVIA_SECRET}
+    ports:
+      - 127.0.0.1:8083:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+      platform:
+        condition: service_started
+    restart: unless-stopped
+
+  go:
+    image: ghcr.io/peter-mghendi/karata-go:latest
+    environment:
+      <<: *keycloak
+      Keycloak__resource: karata-go
+      Keycloak__credentials__secret: ${KARATA_GO_SECRET:?Set KARATA_GO_SECRET in .env}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/go_db
+    ports:
+      - 127.0.0.1:8084:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bot:
+    image: ghcr.io/peter-mghendi/karata-bot:latest
+    environment:
+      KARATA_CARDS_HOST: http://cards:8080
+      KARATA_PLATFORM_HOST: http://platform:8080
+      KARATA_ID_AUTHORITY: ${KARATA_ID_URL}/realms/karata
+      KARATA_ID_CLIENT_ID: karata-bot
+      KARATA_ID_CLIENT_SECRET: ${KARATA_BOT_SECRET:?Set KARATA_BOT_SECRET in .env}
+      KARATA_ID_SCOPE: openid profile email karata-cards karata-platform
+    ports:
+      - 127.0.0.1:8085:8080
+    depends_on:
+      - platform
+      - cards
+    # The bot signs in and connects to Cards as it starts, so it exits and restarts until Keycloak, Platform and Cards are up.
+    restart: unless-stopped
+
+volumes:
+  postgres:

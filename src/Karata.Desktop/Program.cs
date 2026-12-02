@@ -6,7 +6,6 @@ using Karata.Surface.Security;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Photino.Blazor;
-using Photino.NET;
 
 namespace Karata.Desktop;
 
@@ -61,7 +60,6 @@ class Program
             app.MainWindow.ShowMessage("Fatal exception", error.ExceptionObject.ToString());
         };
 
-        Task.Run(() => app.MainWindow.ShowDisclaimer());
         app.Run();
     }
 }
@@ -74,18 +72,4 @@ file static class WebKit
 
     [DllImport("libc", EntryPoint = "setenv")]
     private static extern int SetEnv(string name, string value, int overwrite);
-}
-
-file static class Disclaimer
-{
-    extension(PhotinoWindow window)
-    {
-        public void ShowDisclaimer()
-        {
-            window.ShowMessage(
-                "Welcome to Karata Desktop!",
-                "This application is still under development, and, as such, may lack some features."
-            );
-        }
-    }
 }
