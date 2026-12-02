@@ -1,4 +1,5 @@
-﻿using Karata.Desktop.Security;
+﻿using System.Runtime.InteropServices;
+using Karata.Desktop.Security;
 using Karata.Kit;
 using Karata.Surface;
 using Karata.Surface.Security;
@@ -14,6 +15,9 @@ class Program
     [STAThread]
     static void Main(string[] args)
     {
+        // WebKitGTK's GPU renderer draws text with grey smoothing and sits it slightly high next to icons.
+        if (OperatingSystem.IsLinux()) WebKit.UseCpuRendering();
+
         var builder = PhotinoBlazorAppBuilder.CreateDefault(args);
         
         var environment = Configuration.Environment;
@@ -60,6 +64,16 @@ class Program
         Task.Run(() => app.MainWindow.ShowDisclaimer());
         app.Run();
     }
+}
+
+file static class WebKit
+{
+    // WebKitGTK's web process inherits the native environment, which Environment.SetEnvironmentVariable doesn't
+    // change on Linux. Anyone who sets the variable themselves keeps their value.
+    public static void UseCpuRendering() => SetEnv("WEBKIT_SKIA_ENABLE_CPU_RENDERING", "1", overwrite: 0);
+
+    [DllImport("libc", EntryPoint = "setenv")]
+    private static extern int SetEnv(string name, string value, int overwrite);
 }
 
 file static class Disclaimer
